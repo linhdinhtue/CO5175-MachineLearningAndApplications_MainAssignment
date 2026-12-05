@@ -31,7 +31,7 @@ Nghiên cứu đánh giá ba câu hỏi theo đề bài: (RQ1) GBDT cải thiệ
 
 ## 2. Paper chính và phương pháp
 
-**Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions*
+**Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions* [1]
 
 Baseline ban đầu: Logistic Regression L2, `C=1`. Kết quả chính: Logistic Regression L1/L2/Elastic Net được tuning và `GradientBoostingClassifier`.
 
