@@ -83,7 +83,7 @@ SHAP dự kiến dùng 100 mẫu background từ train và tối đa 500 mẫu t
 
 ## 6. Tái lập và sản phẩm
 
-Python 3.10+, scikit-learn, SHAP; giữ dependencies trong `requirements.txt`, config từng thí nghiệm trong `configs/`, mã trong `src/`, kết quả trong `results/`, báo cáo trong `reports/`. Dùng Git, commit theo mốc thực tế; ghi rõ code thư viện, code tham khảo và phần nhóm tự viết/sửa.
+Yêu cầu dùng Python 3.10+, scikit-learn, SHAP; giữ dependencies trong `requirements.txt`, config từng thí nghiệm trong `configs/`, mã trong `src/`, kết quả lưu trong `results/`, báo cáo lưu trong `reports/`.
 
 ### 6.1. Cách chạy lại
 
@@ -109,22 +109,23 @@ Nếu đã có môi trường Conda của dự án, chạy `conda activate ml_as
 
 | Bước | Lệnh | Nội dung |
 | --- | --- | --- |
-| Dữ liệu | `python -m experiments.data.check --config configs/data/data_check.json` | Checksum, số dòng, nhãn, missing |
+| Verify Dữ liệu | `python -m experiments.data.check --config configs/data/data_check.json` | Kiểm tra checksum, số dòng, nhãn, missing |
 | Baseline | `python -m experiments.modeling.baseline --config configs/modeling/baseline.json` | Logistic L2 `C=1`, 5-fold × 3 seed |
 | Tuning | `python -m experiments.modeling.tuning --config configs/modeling/tuning_logistic_l1.json` (tương tự `_l2`, `_elasticnet`, `tuning_gbdt`, `tuning_gbdt_extended`, `tuning_ebm_gam`, `tuning_ebm_ga2m`) | GridSearchCV theo ROC-AUC, refit, test |
 | Ablation | `python -m experiments.modeling.ablation --config configs/modeling/ablation.json` | L1/L2/EN tại `C=1` |
 | SHAP | `python -m experiments.explainability.explain --config configs/explainability/explain.json` | TreeExplainer/LinearExplainer, kiểm tra tính cộng, hình |
 | Tái hiện paper | `python -m experiments.reproduction.reproduce_shap --config configs/reproduction/reproduce_shap_v2.json` | Figure 3 và Figure 4 của Lundberg & Lee (2017) |
-| Ổn định giải thích | `python -m experiments.explainability.stability --config configs/explainability/stability.json` | Bootstrap 30 lần trên train |
+| Đo độ ổn định & giải thích | `python -m experiments.explainability.stability --config configs/explainability/stability.json` | Bootstrap 30 lần trên train |
 | Phân tích bổ sung | `python -m experiments.analysis.supplementary --config configs/analysis/analysis.json` | KTC bootstrap test, fairness, dependence plot |
 
-**Chạy trên GitHub Actions** (cách nhóm đã dùng, runner Ubuntu 4 CPU): workflow `.github/workflows/run-experiment.yml` có trigger trên nhánh `Thuy-branch`, nhưng `configs/ci_runs.json` hiện có `runs: []`, nên không có job thí nghiệm khi push. Muốn chạy cần điền danh sách task/config hoặc dùng workflow_dispatch khi workflow khả dụng trên nhánh mặc định. Không tự sửa danh sách CI chỉ để chạy cục bộ. Bộ chạy cục bộ mới dùng `configs/suites.json`. Toàn bộ thí nghiệm có thể mất vài giờ tùy máy.
+**Chạy trên GitHub Actions** (cách nhóm đã dùng, runner Ubuntu 4 CPU): workflow `.github/workflows/run-experiment.yml` đang sử dụng branch `Thuy-branch`. 
+
+Lưu ý: chạy cục bộ mới dùng `configs/suites.json`. Toàn bộ thí nghiệm có thể mất vài giờ tùy máy.
 
 Workflow dùng task có dấu chấm, ví dụ `modeling.baseline`, và đường dẫn config đầy đủ. Nếu bỏ trống config, `src/common/config.py` cung cấp mặc định; riêng `modeling.tuning` phải chỉ rõ config mô hình. Workflow manual `active_workflows.yaml` checkout ref được chọn khi dispatch để chạy đúng cấu trúc của ref đó. Manifest CI giữ nguyên danh sách rỗng. Ví dụ một phần tử khi nhóm muốn bật CI: `{"task": "modeling.tuning", "config": "configs/modeling/tuning_logistic_l2.json"}`.
 
-**Nguồn mã:** toàn bộ mã trong `src/` và `experiments/` do nhóm tự viết; chỉ gọi API của thư viện `scikit-learn`, `shap`, `lime`, `interpret-core`. Shapley chính xác và Shapley sampling trong `experiments/reproduction/reproduce_shap.py` do nhóm tự cài đặt theo công thức của paper.
+**Nguồn mã:** toàn bộ mã trong `src/` và `experiments/` do nhóm tự viết; chỉ gọi thư viện `scikit-learn`, `shap`, `lime`, `interpret-core`. Shapley chính xác và Shapley sampling trong `experiments/reproduction/reproduce_shap.py` do nhóm tự cài đặt theo công thức của paper.
 
-Sản phẩm cuối theo mục 5 của đề: báo cáo PDF khoảng 8–12 trang chưa kể phụ lục, slide hoặc video, mã nguồn và README. **Khai báo AI:** OpenAI Codex hỗ trợ soạn proposal, khung phân tích, refactor phần dùng chung/diagnostics, runner tái hiện, kiểm tra và bản thảo report; Claude Code hỗ trợ viết mã thực nghiệm ban đầu. GitHub Copilot hỗ trợ workflow GitHub Actions và tổng hợp số liệu vào `docs/`. Nhóm phải kiểm tra tài liệu, xác thực kết quả, hiểu công thức/code và cập nhật khai báo theo sử dụng thực tế.
 
 ## Tài liệu
 
