@@ -11,6 +11,14 @@
 | Lập kế hoạch chạy lại | `python -m experiments.run_suite --suite baseline --run-id my-baseline-01` |
 | Chạy kế hoạch | Thêm `--execute`; kết quả vào `results/reproductions/<run-id>/` |
 
+## Tổng hợp nhận xét kết quả
+
+* **Hiệu năng dự đoán (RQ1):** Các mô hình cây và cộng tính phi tuyến (**GBDT**, **EBM GAM**, **EBM GA2M**) vượt trội rõ rệt so với **Logistic Regression** trên tập test (`ROC-AUC ≈ 0.927` so với `0.903`, `Average Precision ≈ 0.825–0.827` so với `0.758`, `Log-Loss ≈ 0.276–0.278` so với `0.320`). Kiểm định *paired bootstrap* 95% CI xác nhận mức cải thiện có ý nghĩa thống kê (`+0.0234` ROC-AUC cho GBDT vs Logistic L2), trong khi chênh lệch giữa GBDT và EBM GA2M không có ý nghĩa thống kê.
+* **Ảnh hưởng của Regularization (RQ2):** Trong thí nghiệm ablation tại `C = 1.0`, **L1** và **Elastic Net** (`l1_ratio = 0.5`) triệt tiêu lần lượt **18/81** (`22.2%`) và **15/81** (`18.5%`) hệ số one-hot mà giữ nguyên `ROC-AUC = 0.9033`, đổi lại thời gian refit với solver `saga` lâu hơn L2 (`11.23s` và `7.59s` so với `5.48s`).
+* **Giải thích SHAP & Độ ổn định (RQ3):** `TreeExplainer` (GBDT) và `LinearExplainer` (Logistic) đều thỏa tính cộng (*local accuracy* với sai số tối đa lần lượt `5.13e-8` và `7.11e-15`). Cả hai mô hình đều xếp `marital-status` ở vị trí quan trọng nhất, nhưng GBDT đánh giá cao hơn các biến phi tuyến/tương tác như `age` (hạng 2 vs 7) và `hours-per-week` (hạng 5 vs 8). Qua 30 lần bootstrap, thứ hạng đặc trưng rất ổn định (`Spearman ≈ 0.98`, `Top-1 agreement = 1.0`).
+* **Tái hiện bài báo & Công bằng nhóm:** Tái hiện Figure 4 của Lundberg & Lee (2017) cho thấy **Kernel SHAP** khớp chính xác với **Exact Shapley** trên cả hai toy game (*Sickness*, *Max Profit*), khắc phục sai lệch của LIME. Phân tích theo nhóm `sex` ghi nhận `TPR` trên nhóm `Male` cao hơn `Female` ở mọi mô hình, và GBDT/EBM giúp cải thiện `TPR` cho cả hai nhóm so với Logistic L2.
+
+Xem các bảng số liệu chi tiết tại [RESULT.md](RESULT.md) (và bản thảo báo cáo đầy đủ tại [reports/report.md](reports/report.md)).
 
 ## Proposal và protocol của nhóm
 
