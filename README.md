@@ -76,11 +76,10 @@ SHAP dự kiến dùng 100 mẫu background từ train và tối đa 500 mẫu t
 | Thời gian | Công việc và sản phẩm | Phụ trách dự kiến |
 | --- | --- | --- |
 | Tuần 1 | Chốt bài toán, paper, proposal 1–2 trang; nộp điểm kiểm tra | Cả nhóm; trưởng nhóm nộp |
-| Tuần 2–3 | Đọc paper, công thức, kiểm tra dữ liệu; baseline và báo cáo tiến độ cuối tuần 3 | Thành viên A: dữ liệu/baseline; B: lý thuyết |
-| Tuần 4–6 | Tuning ba seed, tái hiện, ablation, log và biểu đồ | A: thực nghiệm; B: SHAP; C: tái hiện/kiểm tra |
-| Tuần 7–8 | Analysis, hạn chế, báo cáo, slide/video, kiểm tra chạy lại | C: tổng hợp; cả nhóm phản biện |
+| Tuần 2–3 | Đọc paper, công thức, kiểm tra dữ liệu; baseline và báo cáo tiến độ cuối tuần 3 | Cả nhóm |
+| Tuần 4–6 | Tuning ba seed, tái hiện, ablation, log và biểu đồ | Linh, Thủy |
+| Tuần 7–8 | Analysis, hạn chế, báo cáo, slide/video, kiểm tra chạy lại | Trường, cả nhóm phản biện |
 
-Tên A/B/C là vai trò dự kiến, cần thay bằng tên/MSSV và tỷ lệ đóng góp thực tế; nhóm hai người chia lại phần C. Tài nguyên dự kiến: CPU laptop/desktop, RAM mục tiêu 16 GB, không bắt buộc GPU; dùng Colab CPU nếu thiếu tài nguyên. Cấu hình máy thực tế và thời gian đo sẽ được lưu khi chạy.
 
 ## 6. Tái lập và sản phẩm
 
