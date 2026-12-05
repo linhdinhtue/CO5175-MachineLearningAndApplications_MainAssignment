@@ -33,7 +33,7 @@ Nghiên cứu đánh giá ba câu hỏi theo đề bài: (RQ1) GBDT cải thiệ
 
 **Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions*
 
-Baseline ban đầu: Logistic Regression L2, `C=1`. Kết quả chính: Logistic Regression L1/L2/Elastic Net được tuning và `GradientBoostingClassifier`. GAM/EBM là mở rộng sau yêu cầu tối thiểu.
+Baseline ban đầu: Logistic Regression L2, `C=1`. Kết quả chính: Logistic Regression L1/L2/Elastic Net được tuning và `GradientBoostingClassifier`.
 
 Với xác suất $p_i=\sigma(b+x_i^T\beta)$, mục tiêu lý thuyết là:
 
@@ -46,7 +46,7 @@ $$
 \right].
 $$
 
-L1 ứng với \(\alpha=1\), L2 ứng với \(\alpha=0\); intercept không bị phạt. Dự kiến dùng solver SAGA; `C` điều khiển nghịch độ mạnh regularization, cần đối chiếu chuẩn hóa loss của phiên bản thư viện khi liên hệ với \(\lambda\). GBDT học cộng dồn cây để giảm log-loss. SHAP phân rã đầu ra thành giá trị nền và đóng góp đặc trưng; giải thích không đồng nghĩa với quan hệ nhân quả.
+L1 ứng với \($\alpha=1$\), L2 ứng với \($\alpha=0$\); `C` nghịch đảo của độ mạnh regularization.
 
 ## 3. Dataset và thiết kế thực nghiệm
 
