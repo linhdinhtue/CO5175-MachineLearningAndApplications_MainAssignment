@@ -50,20 +50,20 @@ L1 ứng với \($\alpha=1$\), L2 ứng với \($\alpha=0$\); `C` nghịch đả
 
 ## 3. Dataset và thiết kế thực nghiệm
 
-Dùng các tệp train/test chính thức của Adult [2], lưu nguồn, checksum, kích thước, phân bố nhãn và quy tắc xử lý bản ghi trùng. Test được giữ riêng. Trên train, dùng **Stratified 5-fold CV**: bốn fold để fit, một fold validation, luân phiên; không cần thêm một validation holdout. Mọi mô hình dùng cùng fold trong mỗi seed. Chạy **3 seed: 42, 2026, 5175**; test cố định, seed thay đổi CV và thành phần ngẫu nhiên của thuật toán.
+Dùng các tệp train/test chính thức của Adult [2], kiểm tra checksum, kích thước để tránh lỗi trong quá trình fetch dữ liệu, preprocess để loại bản ghi trùng. Test được giữ riêng. Trên train, dùng phương pháp **Stratified 5-fold CV** để chia datasets nhằm giảm tỷ lệ lệch của nhãn (do tỷ lệ thu nhập >50k khá ít so với còn lại): bốn fold để fit, một fold validation, luân phiên; không cần thêm một validation holdout. Mọi mô hình dùng cùng fold trong mỗi seed. Chạy **3 seed: 42, 2026, 5175**; test cố định, seed thay đổi CV và thành phần ngẫu nhiên của thuật toán.
 
-Pipeline: chuẩn hóa nhãn, chuyển `?` thành missing; impute số bằng median, biến phân loại bằng mode; one-hot với nhóm tham chiếu được lưu. StandardScaler cho biến số của Logistic Regression. Fit imputer/encoder/scaler chỉ trong training fold. Cố định chính sách đối với `fnlwgt` và hai biến giáo dục trùng thông tin trước khi chạy: dự kiến bỏ `fnlwgt`, giữ `education-num` và bỏ `education`; ghi rõ đây là lựa chọn thiết kế. Không dùng test để chọn biến hoặc siêu tham số.
+Pipeline: chuẩn hóa nhãn, chuyển `?` thành missing; impute số bằng median, biến phân loại bằng mode; one-hot với nhóm tham chiếu được lưu. StandardScaler cho biến số của Logistic Regression. Fit imputer/encoder/scaler chỉ trong training fold. Cố định giá trị đối với `fnlwgt` và hai biến xử lý trùng thông tin trước khi chạy: dự kiến bỏ `fnlwgt`, giữ `education-num` và bỏ `education`.
 
-| Mô hình | Không gian tuning dự kiến | Ngân sách mỗi seed |
+| Mô hình | Không gian tuning dự kiến | Cấu hình mỗi seed |
 | --- | --- | --- |
 | Logistic L1 | 12 giá trị `C` log-spaced từ 0.001 đến 100 | 12 cấu hình × 5 fold |
 | Logistic L2 | Cùng dãy `C` | 12 cấu hình × 5 fold |
 | Logistic Elastic Net | `C` ∈ {0.01, 0.1, 1, 10}; `l1_ratio` ∈ {0.2, 0.5, 0.8} | 12 cấu hình × 5 fold |
 | GBDT | `n_estimators` ∈ {100, 200}; `learning_rate` ∈ {0.03, 0.1}; `max_depth` ∈ {2, 3, 4} | 12 cấu hình × 5 fold |
 
-Ngân sách bằng nhau theo **số cấu hình/fold cho mỗi biến thể**, không bảo đảm thời gian bằng nhau; tổng ngân sách của ba biến thể Logistic lớn hơn một GBDT và phải công bố. Chọn cấu hình theo **ROC-AUC validation**, refit trên toàn train. Báo cáo test ROC-AUC, average precision (AP), F1, balanced accuracy, accuracy và log-loss; ngưỡng phân loại cố định 0.5. Mọi metric chính trình bày **mean ± sample std** qua ba seed.
+Note: Mỗi cấu hình bằng nhau theo **số cấu hình/fold cho mỗi biến thể**, không bảo đảm thời gian bằng nhau; tổng ngân sách của ba biến thể Logistic lớn hơn một GBDT. Chọn cấu hình theo **ROC-AUC validation**, refit trên toàn train. Báo cáo test ROC-AUC, average precision (AP), F1, balanced accuracy, accuracy và log-loss; ngưỡng phân loại cố định 0.5. Mọi metric chính trình bày **mean ± sample std** qua ba seed.
 
-**Ablation bắt buộc:** so sánh L1/L2/Elastic Net tại cùng `C=1` (Elastic Net dùng `l1_ratio=0.5`), giữ pipeline/split/solver nhất quán; tách khỏi bảng mô hình đã tuning. Đo hiệu năng và số hệ số có trị tuyệt đối lớn hơn `1e-6`.
+**Ablation:** so sánh L1/L2/Elastic Net tại cùng `C=1` (Elastic Net dùng `l1_ratio=0.5`), giữ pipeline/split/solver nhất quán; tách khỏi bảng mô hình đã tuning. Đo hiệu năng và số hệ số có trị tuyệt đối lớn hơn `1e-6`.
 
 ## 4. Kế hoạch analysis và discussion
 
