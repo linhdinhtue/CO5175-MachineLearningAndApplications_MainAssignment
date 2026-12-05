@@ -1,8 +1,6 @@
-# Interpretable Regression & Explainability
+# Cấu trúc dự án
 
-Code thực nghiệm và kết quả của Thủy đã được merge về dự án. Repository hiện phục vụ ba việc: **đọc hiểu phương pháp, chạy tái hiện độc lập và viết báo cáo theo mục 4 của đề**. Phần proposal lịch sử được giữ bên dưới; trạng thái triển khai không còn là “chưa có kết quả”.
-
-| Bắt đầu ở đâu? | Tài liệu / lệnh |
+| Mục đích | Thư mục / lệnh |
 | --- | --- |
 | Học code theo luồng dữ liệu và mục 4 | [Learning guide](docs/learning_guide.md) |
 | Cấu trúc subfolder và thay đổi đường dẫn | [Reorganisation](docs/reorganisation.md) |
@@ -17,11 +15,9 @@ Giữ nguyên artifact của nhóm trong `results/*-<run-number>/`. Chạy lại
 
 ## Proposal và protocol của nhóm
 
-**Học phần:** Machine Learning and Applications · **Chủ đề:** Topic 1
-**Trạng thái:** Nội dung proposal/protocol được lưu để đối chiếu với code. Đã có artifact thực nghiệm; việc proposal đã được nộp/duyệt cần nhóm xác nhận riêng, không suy ra từ trạng thái code.
-**Thành viên / MSSV / trưởng nhóm:**
+Danh sách thành viên:
 
-| Mã số ID | Họ |Tên | Email | Thành viên |
+| Mã số SV | Họ |Tên | Email | Thành viên |
 | --- | --- | --- | --- | --- |
 | 2570441 | Đinh Trương Tuệ  | Linh | linh.dinhtruongtue@hcmut.edu.vn | Trưởng Nhóm |
 | 2570508 | Đinh Thị Thu | Thủy | thuy.dinhthithu273@hcmut.edu.vn |  Thành viên |
@@ -31,11 +27,11 @@ Giữ nguyên artifact của nhóm trong `results/*-<run-number>/`. Chạy lại
 
 Nghiên cứu đánh đổi giữa hiệu năng dự đoán và khả năng diễn giải khi so sánh Logistic Regression với regularization L1, L2, Elastic Net và Gradient Boosting Decision Trees (GBDT). Dataset đề xuất là **UCI Adult**, với nhãn nhị phân thu nhập trên 50.000 USD/năm. Đây là bài toán phân loại dùng Logistic Regression, phù hợp mô tả Topic 1; không dùng metric hồi quy như RMSE.
 
-Ba câu hỏi nghiên cứu: (RQ1) GBDT cải thiện hiệu năng bao nhiêu so với Logistic Regression? (RQ2) Regularization ảnh hưởng thế nào đến hiệu năng và độ thưa của hệ số? (RQ3) Hệ số và SHAP cung cấp thông tin gì về dự đoán, và giới hạn của mỗi cách giải thích là gì? Không đặt trước kết luận mô hình nào thắng.
+Nghiên cứu đánh giá ba câu hỏi theo đề bài: (RQ1) GBDT cải thiện hiệu năng bao nhiêu so với Logistic Regression? (RQ2) Regularization ảnh hưởng thế nào đến hiệu năng và độ thưa của hệ số? (RQ3) Hệ số và SHAP cung cấp thông tin gì về dự đoán, và giới hạn của mỗi cách giải thích là gì? Không đặt trước kết luận mô hình nào thắng.
 
 ## 2. Paper chính và phương pháp
 
-**Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions* [1]. Phạm vi tái hiện đề xuất là mô hình giải thích cộng tính và một thí nghiệm kiểm tra local accuracy trên bài toán nhỏ có thể tính Shapley chính xác; sau đó áp dụng giải thích lên GBDT trên Adult. Phần Adult là thực nghiệm ứng dụng, không được gọi là tái hiện nguyên vẹn benchmark của paper. Khi đọc paper ở tuần 2, phải chốt hình/bảng/thí nghiệm gốc để đối chiếu, thiết lập tương ứng và số liệu tham chiếu trước khi chạy; nếu không tái lập được, báo cáo rõ giới hạn này.
+**Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions*
 
 Baseline ban đầu: Logistic Regression L2, `C=1`. Kết quả chính: Logistic Regression L1/L2/Elastic Net được tuning và `GradientBoostingClassifier`. GAM/EBM là mở rộng sau yêu cầu tối thiểu.
 
