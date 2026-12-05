@@ -126,6 +126,7 @@ Workflow dùng task có dấu chấm, ví dụ `modeling.baseline`, và đườn
 
 **Nguồn mã:** toàn bộ mã trong `src/` và `experiments/` do nhóm tự viết; chỉ gọi thư viện `scikit-learn`, `shap`, `lime`, `interpret-core`. Shapley chính xác và Shapley sampling trong `experiments/reproduction/reproduce_shap.py` do nhóm tự cài đặt theo công thức của paper.
 
+**Khai báo AI:** Nhóm có sử dụng các công cụ AI để hỗ trợ nghiên cứu. OpenAI Codex hỗ trợ soạn proposal, khung phân tích, refactor phần dùng chung/diagnostics, runner tái hiện, kiểm tra và bản thảo report; Claude Code hỗ trợ viết mã thực nghiệm ban đầu. GitHub Copilot hỗ trợ workflow GitHub Actions và tổng hợp số liệu vào `docs/`.
 
 ## Tài liệu
 
