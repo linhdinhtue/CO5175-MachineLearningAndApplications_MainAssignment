@@ -1,8 +1,6 @@
-# Interpretable Regression & Explainability
+# Cấu trúc dự án
 
-Code thực nghiệm và kết quả của Thủy đã được merge về dự án. Repository hiện phục vụ ba việc: **đọc hiểu phương pháp, chạy tái hiện độc lập và viết báo cáo theo mục 4 của đề**. Phần proposal lịch sử được giữ bên dưới; trạng thái triển khai không còn là “chưa có kết quả”.
-
-| Bắt đầu ở đâu? | Tài liệu / lệnh |
+| Mục đích | Thư mục / lệnh |
 | --- | --- |
 | Học code theo luồng dữ liệu và mục 4 | [Learning guide](docs/learning_guide.md) |
 | Cấu trúc subfolder và thay đổi đường dẫn | [Reorganisation](docs/reorganisation.md) |
@@ -13,15 +11,20 @@ Code thực nghiệm và kết quả của Thủy đã được merge về dự 
 | Lập kế hoạch chạy lại | `python -m experiments.run_suite --suite baseline --run-id my-baseline-01` |
 | Chạy kế hoạch | Thêm `--execute`; kết quả vào `results/reproductions/<run-id>/` |
 
-Giữ nguyên artifact của nhóm trong `results/*-<run-number>/`. Chạy lại với ID mới, so config/checksum/metric trước khi đưa số liệu mới vào báo cáo. Các config `explain`, `stability`, `analysis` dùng hyperparameter cố định từ lần chạy cũ; xem hướng dẫn khi tuning lại chọn cấu hình khác. `configs/suites.json` chứa ba bộ `baseline`, `core`, `full`; `configs/ci_runs.json` đang rỗng nên CI push hiện không chạy thí nghiệm nào.
+## Tổng hợp nhận xét kết quả
+
+* **Hiệu năng dự đoán (RQ1):** Các mô hình cây và cộng tính phi tuyến (**GBDT**, **EBM GAM**, **EBM GA2M**) vượt trội rõ rệt so với **Logistic Regression** trên tập test (`ROC-AUC ≈ 0.927` so với `0.903`, `Average Precision ≈ 0.825–0.827` so với `0.758`, `Log-Loss ≈ 0.276–0.278` so với `0.320`). Kiểm định *paired bootstrap* 95% CI xác nhận mức cải thiện có ý nghĩa thống kê (`+0.0234` ROC-AUC cho GBDT vs Logistic L2), trong khi chênh lệch giữa GBDT và EBM GA2M không có ý nghĩa thống kê.
+* **Ảnh hưởng của Regularization (RQ2):** Trong thí nghiệm ablation tại `C = 1.0`, **L1** và **Elastic Net** (`l1_ratio = 0.5`) triệt tiêu lần lượt **18/81** (`22.2%`) và **15/81** (`18.5%`) hệ số one-hot mà giữ nguyên `ROC-AUC = 0.9033`, đổi lại thời gian refit với solver `saga` lâu hơn L2 (`11.23s` và `7.59s` so với `5.48s`).
+* **Giải thích SHAP & Độ ổn định (RQ3):** `TreeExplainer` (GBDT) và `LinearExplainer` (Logistic) đều thỏa tính cộng (*local accuracy* với sai số tối đa lần lượt `5.13e-8` và `7.11e-15`). Cả hai mô hình đều xếp `marital-status` ở vị trí quan trọng nhất, nhưng GBDT đánh giá cao hơn các biến phi tuyến/tương tác như `age` (hạng 2 vs 7) và `hours-per-week` (hạng 5 vs 8). Qua 30 lần bootstrap, thứ hạng đặc trưng rất ổn định (`Spearman ≈ 0.98`, `Top-1 agreement = 1.0`).
+* **Tái hiện bài báo & Công bằng nhóm:** Tái hiện Figure 4 của Lundberg & Lee (2017) cho thấy **Kernel SHAP** khớp chính xác với **Exact Shapley** trên cả hai toy game (*Sickness*, *Max Profit*), khắc phục sai lệch của LIME. Phân tích theo nhóm `sex` ghi nhận `TPR` trên nhóm `Male` cao hơn `Female` ở mọi mô hình, và GBDT/EBM giúp cải thiện `TPR` cho cả hai nhóm so với Logistic L2.
+
+Xem các bảng số liệu chi tiết tại [RESULT.md](RESULT.md) (và bản thảo báo cáo đầy đủ tại [reports/report.md](reports/report.md)).
 
 ## Proposal và protocol của nhóm
 
-**Học phần:** Machine Learning and Applications · **Chủ đề:** Topic 1
-**Trạng thái:** Nội dung proposal/protocol được lưu để đối chiếu với code. Đã có artifact thực nghiệm; việc proposal đã được nộp/duyệt cần nhóm xác nhận riêng, không suy ra từ trạng thái code.
-**Thành viên / MSSV / trưởng nhóm:**
+Danh sách thành viên:
 
-| Mã số ID | Họ |Tên | Email | Thành viên |
+| Mã số SV | Họ |Tên | Email | Thành viên |
 | --- | --- | --- | --- | --- |
 | 2570441 | Đinh Trương Tuệ  | Linh | linh.dinhtruongtue@hcmut.edu.vn | Trưởng Nhóm |
 | 2570508 | Đinh Thị Thu | Thủy | thuy.dinhthithu273@hcmut.edu.vn |  Thành viên |
@@ -31,13 +34,13 @@ Giữ nguyên artifact của nhóm trong `results/*-<run-number>/`. Chạy lại
 
 Nghiên cứu đánh đổi giữa hiệu năng dự đoán và khả năng diễn giải khi so sánh Logistic Regression với regularization L1, L2, Elastic Net và Gradient Boosting Decision Trees (GBDT). Dataset đề xuất là **UCI Adult**, với nhãn nhị phân thu nhập trên 50.000 USD/năm. Đây là bài toán phân loại dùng Logistic Regression, phù hợp mô tả Topic 1; không dùng metric hồi quy như RMSE.
 
-Ba câu hỏi nghiên cứu: (RQ1) GBDT cải thiện hiệu năng bao nhiêu so với Logistic Regression? (RQ2) Regularization ảnh hưởng thế nào đến hiệu năng và độ thưa của hệ số? (RQ3) Hệ số và SHAP cung cấp thông tin gì về dự đoán, và giới hạn của mỗi cách giải thích là gì? Không đặt trước kết luận mô hình nào thắng.
+Nghiên cứu đánh giá ba câu hỏi theo đề bài: (RQ1) GBDT cải thiện hiệu năng bao nhiêu so với Logistic Regression? (RQ2) Regularization ảnh hưởng thế nào đến hiệu năng và độ thưa của hệ số? (RQ3) Hệ số và SHAP cung cấp thông tin gì về dự đoán, và giới hạn của mỗi cách giải thích là gì? Không đặt trước kết luận mô hình nào thắng.
 
 ## 2. Paper chính và phương pháp
 
-**Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions* [1]. Phạm vi tái hiện đề xuất là mô hình giải thích cộng tính và một thí nghiệm kiểm tra local accuracy trên bài toán nhỏ có thể tính Shapley chính xác; sau đó áp dụng giải thích lên GBDT trên Adult. Phần Adult là thực nghiệm ứng dụng, không được gọi là tái hiện nguyên vẹn benchmark của paper. Khi đọc paper ở tuần 2, phải chốt hình/bảng/thí nghiệm gốc để đối chiếu, thiết lập tương ứng và số liệu tham chiếu trước khi chạy; nếu không tái lập được, báo cáo rõ giới hạn này.
+**Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions* [1]
 
-Baseline ban đầu: Logistic Regression L2, `C=1`. Kết quả chính: Logistic Regression L1/L2/Elastic Net được tuning và `GradientBoostingClassifier`. GAM/EBM là mở rộng sau yêu cầu tối thiểu.
+Baseline ban đầu: Logistic Regression L2, `C=1`. Kết quả chính: Logistic Regression L1/L2/Elastic Net được tuning và `GradientBoostingClassifier`.
 
 Với xác suất $p_i=\sigma(b+x_i^T\beta)$, mục tiêu lý thuyết là:
 
@@ -50,24 +53,24 @@ $$
 \right].
 $$
 
-L1 ứng với \(\alpha=1\), L2 ứng với \(\alpha=0\); intercept không bị phạt. Dự kiến dùng solver SAGA; `C` điều khiển nghịch độ mạnh regularization, cần đối chiếu chuẩn hóa loss của phiên bản thư viện khi liên hệ với \(\lambda\). GBDT học cộng dồn cây để giảm log-loss. SHAP phân rã đầu ra thành giá trị nền và đóng góp đặc trưng; giải thích không đồng nghĩa với quan hệ nhân quả.
+L1 ứng với \($\alpha=1$\), L2 ứng với \($\alpha=0$\); `C` nghịch đảo của độ mạnh regularization.
 
 ## 3. Dataset và thiết kế thực nghiệm
 
-Dùng các tệp train/test chính thức của Adult [2], lưu nguồn, checksum, kích thước, phân bố nhãn và quy tắc xử lý bản ghi trùng. Test được giữ riêng. Trên train, dùng **Stratified 5-fold CV**: bốn fold để fit, một fold validation, luân phiên; không cần thêm một validation holdout. Mọi mô hình dùng cùng fold trong mỗi seed. Chạy **3 seed: 42, 2026, 5175**; test cố định, seed thay đổi CV và thành phần ngẫu nhiên của thuật toán.
+Dùng các tệp train/test chính thức của Adult [2], kiểm tra checksum, kích thước để tránh lỗi trong quá trình fetch dữ liệu, preprocess để loại bản ghi trùng. Test được giữ riêng. Trên train, dùng phương pháp **Stratified 5-fold CV** để chia datasets nhằm giảm tỷ lệ lệch của nhãn (do tỷ lệ thu nhập >50k khá ít so với còn lại): bốn fold để fit, một fold validation, luân phiên; không cần thêm một validation holdout. Mọi mô hình dùng cùng fold trong mỗi seed. Chạy **3 seed: 42, 2026, 5175**; test cố định, seed thay đổi CV và thành phần ngẫu nhiên của thuật toán.
 
-Pipeline: chuẩn hóa nhãn, chuyển `?` thành missing; impute số bằng median, biến phân loại bằng mode; one-hot với nhóm tham chiếu được lưu. StandardScaler cho biến số của Logistic Regression. Fit imputer/encoder/scaler chỉ trong training fold. Cố định chính sách đối với `fnlwgt` và hai biến giáo dục trùng thông tin trước khi chạy: dự kiến bỏ `fnlwgt`, giữ `education-num` và bỏ `education`; ghi rõ đây là lựa chọn thiết kế. Không dùng test để chọn biến hoặc siêu tham số.
+Pipeline: chuẩn hóa nhãn, chuyển `?` thành missing; impute số bằng median, biến phân loại bằng mode; one-hot với nhóm tham chiếu được lưu. StandardScaler cho biến số của Logistic Regression. Fit imputer/encoder/scaler chỉ trong training fold. Cố định giá trị đối với `fnlwgt` và hai biến xử lý trùng thông tin trước khi chạy: dự kiến bỏ `fnlwgt`, giữ `education-num` và bỏ `education`.
 
-| Mô hình | Không gian tuning dự kiến | Ngân sách mỗi seed |
+| Mô hình | Không gian tuning dự kiến | Cấu hình mỗi seed |
 | --- | --- | --- |
 | Logistic L1 | 12 giá trị `C` log-spaced từ 0.001 đến 100 | 12 cấu hình × 5 fold |
 | Logistic L2 | Cùng dãy `C` | 12 cấu hình × 5 fold |
 | Logistic Elastic Net | `C` ∈ {0.01, 0.1, 1, 10}; `l1_ratio` ∈ {0.2, 0.5, 0.8} | 12 cấu hình × 5 fold |
 | GBDT | `n_estimators` ∈ {100, 200}; `learning_rate` ∈ {0.03, 0.1}; `max_depth` ∈ {2, 3, 4} | 12 cấu hình × 5 fold |
 
-Ngân sách bằng nhau theo **số cấu hình/fold cho mỗi biến thể**, không bảo đảm thời gian bằng nhau; tổng ngân sách của ba biến thể Logistic lớn hơn một GBDT và phải công bố. Chọn cấu hình theo **ROC-AUC validation**, refit trên toàn train. Báo cáo test ROC-AUC, average precision (AP), F1, balanced accuracy, accuracy và log-loss; ngưỡng phân loại cố định 0.5. Mọi metric chính trình bày **mean ± sample std** qua ba seed.
+Note: Mỗi cấu hình bằng nhau theo **số cấu hình/fold cho mỗi biến thể**, không bảo đảm thời gian bằng nhau; tổng ngân sách của ba biến thể Logistic lớn hơn một GBDT. Chọn cấu hình theo **ROC-AUC validation**, refit trên toàn train. Báo cáo test ROC-AUC, average precision (AP), F1, balanced accuracy, accuracy và log-loss; ngưỡng phân loại cố định 0.5. Mọi metric chính trình bày **mean ± sample std** qua ba seed.
 
-**Ablation bắt buộc:** so sánh L1/L2/Elastic Net tại cùng `C=1` (Elastic Net dùng `l1_ratio=0.5`), giữ pipeline/split/solver nhất quán; tách khỏi bảng mô hình đã tuning. Đo hiệu năng và số hệ số có trị tuyệt đối lớn hơn `1e-6`.
+**Ablation:** so sánh L1/L2/Elastic Net tại cùng `C=1` (Elastic Net dùng `l1_ratio=0.5`), giữ pipeline/split/solver nhất quán; tách khỏi bảng mô hình đã tuning. Đo hiệu năng và số hệ số có trị tuyệt đối lớn hơn `1e-6`.
 
 ## 4. Kế hoạch analysis và discussion
 
@@ -80,15 +83,14 @@ SHAP dự kiến dùng 100 mẫu background từ train và tối đa 500 mẫu t
 | Thời gian | Công việc và sản phẩm | Phụ trách dự kiến |
 | --- | --- | --- |
 | Tuần 1 | Chốt bài toán, paper, proposal 1–2 trang; nộp điểm kiểm tra | Cả nhóm; trưởng nhóm nộp |
-| Tuần 2–3 | Đọc paper, công thức, kiểm tra dữ liệu; baseline và báo cáo tiến độ cuối tuần 3 | Thành viên A: dữ liệu/baseline; B: lý thuyết |
-| Tuần 4–6 | Tuning ba seed, tái hiện, ablation, log và biểu đồ | A: thực nghiệm; B: SHAP; C: tái hiện/kiểm tra |
-| Tuần 7–8 | Analysis, hạn chế, báo cáo, slide/video, kiểm tra chạy lại | C: tổng hợp; cả nhóm phản biện |
+| Tuần 2–3 | Đọc paper, công thức, kiểm tra dữ liệu; baseline và báo cáo tiến độ cuối tuần 3 | Cả nhóm |
+| Tuần 4–6 | Tuning ba seed, tái hiện, ablation, log và biểu đồ | Linh, Thủy |
+| Tuần 7–8 | Analysis, hạn chế, báo cáo, slide/video, kiểm tra chạy lại | Trường, cả nhóm phản biện |
 
-Tên A/B/C là vai trò dự kiến, cần thay bằng tên/MSSV và tỷ lệ đóng góp thực tế; nhóm hai người chia lại phần C. Tài nguyên dự kiến: CPU laptop/desktop, RAM mục tiêu 16 GB, không bắt buộc GPU; dùng Colab CPU nếu thiếu tài nguyên. Cấu hình máy thực tế và thời gian đo sẽ được lưu khi chạy.
 
 ## 6. Tái lập và sản phẩm
 
-Python 3.10+, scikit-learn, SHAP; giữ dependencies trong `requirements.txt`, config từng thí nghiệm trong `configs/`, mã trong `src/`, kết quả trong `results/`, báo cáo trong `reports/`. Dùng Git, commit theo mốc thực tế; ghi rõ code thư viện, code tham khảo và phần nhóm tự viết/sửa.
+Yêu cầu dùng Python 3.10+, scikit-learn, SHAP; giữ dependencies trong `requirements.txt`, config từng thí nghiệm trong `configs/`, mã trong `src/`, kết quả lưu trong `results/`, báo cáo lưu trong `reports/`.
 
 ### 6.1. Cách chạy lại
 
@@ -114,22 +116,24 @@ Nếu đã có môi trường Conda của dự án, chạy `conda activate ml_as
 
 | Bước | Lệnh | Nội dung |
 | --- | --- | --- |
-| Dữ liệu | `python -m experiments.data.check --config configs/data/data_check.json` | Checksum, số dòng, nhãn, missing |
+| Verify Dữ liệu | `python -m experiments.data.check --config configs/data/data_check.json` | Kiểm tra checksum, số dòng, nhãn, missing |
 | Baseline | `python -m experiments.modeling.baseline --config configs/modeling/baseline.json` | Logistic L2 `C=1`, 5-fold × 3 seed |
 | Tuning | `python -m experiments.modeling.tuning --config configs/modeling/tuning_logistic_l1.json` (tương tự `_l2`, `_elasticnet`, `tuning_gbdt`, `tuning_gbdt_extended`, `tuning_ebm_gam`, `tuning_ebm_ga2m`) | GridSearchCV theo ROC-AUC, refit, test |
 | Ablation | `python -m experiments.modeling.ablation --config configs/modeling/ablation.json` | L1/L2/EN tại `C=1` |
 | SHAP | `python -m experiments.explainability.explain --config configs/explainability/explain.json` | TreeExplainer/LinearExplainer, kiểm tra tính cộng, hình |
 | Tái hiện paper | `python -m experiments.reproduction.reproduce_shap --config configs/reproduction/reproduce_shap_v2.json` | Figure 3 và Figure 4 của Lundberg & Lee (2017) |
-| Ổn định giải thích | `python -m experiments.explainability.stability --config configs/explainability/stability.json` | Bootstrap 30 lần trên train |
+| Đo độ ổn định & giải thích | `python -m experiments.explainability.stability --config configs/explainability/stability.json` | Bootstrap 30 lần trên train |
 | Phân tích bổ sung | `python -m experiments.analysis.supplementary --config configs/analysis/analysis.json` | KTC bootstrap test, fairness, dependence plot |
 
-**Chạy trên GitHub Actions** (cách nhóm đã dùng, runner Ubuntu 4 CPU): workflow `.github/workflows/run-experiment.yml` có trigger trên nhánh `Thuy-branch`, nhưng `configs/ci_runs.json` hiện có `runs: []`, nên không có job thí nghiệm khi push. Muốn chạy cần điền danh sách task/config hoặc dùng workflow_dispatch khi workflow khả dụng trên nhánh mặc định. Không tự sửa danh sách CI chỉ để chạy cục bộ. Bộ chạy cục bộ mới dùng `configs/suites.json`. Toàn bộ thí nghiệm có thể mất vài giờ tùy máy.
+**Chạy trên GitHub Actions** (cách nhóm đã dùng, runner Ubuntu 4 CPU): workflow `.github/workflows/run-experiment.yml` đang sử dụng branch `Thuy-branch`. 
+
+Lưu ý: chạy cục bộ mới dùng `configs/suites.json`. Toàn bộ thí nghiệm có thể mất vài giờ tùy máy.
 
 Workflow dùng task có dấu chấm, ví dụ `modeling.baseline`, và đường dẫn config đầy đủ. Nếu bỏ trống config, `src/common/config.py` cung cấp mặc định; riêng `modeling.tuning` phải chỉ rõ config mô hình. Workflow manual `active_workflows.yaml` checkout ref được chọn khi dispatch để chạy đúng cấu trúc của ref đó. Manifest CI giữ nguyên danh sách rỗng. Ví dụ một phần tử khi nhóm muốn bật CI: `{"task": "modeling.tuning", "config": "configs/modeling/tuning_logistic_l2.json"}`.
 
-**Nguồn mã:** toàn bộ mã trong `src/` và `experiments/` do nhóm tự viết; chỉ gọi API của thư viện `scikit-learn`, `shap`, `lime`, `interpret-core`. Shapley chính xác và Shapley sampling trong `experiments/reproduction/reproduce_shap.py` do nhóm tự cài đặt theo công thức của paper.
+**Nguồn mã:** toàn bộ mã trong `src/` và `experiments/` do nhóm tự viết; chỉ gọi thư viện `scikit-learn`, `shap`, `lime`, `interpret-core`. Shapley chính xác và Shapley sampling trong `experiments/reproduction/reproduce_shap.py` do nhóm tự cài đặt theo công thức của paper.
 
-Sản phẩm cuối theo mục 5 của đề: báo cáo PDF khoảng 8–12 trang chưa kể phụ lục, slide hoặc video, mã nguồn và README. **Khai báo AI:** OpenAI Codex hỗ trợ soạn proposal, khung phân tích, refactor phần dùng chung/diagnostics, runner tái hiện, kiểm tra và bản thảo report; Claude Code hỗ trợ viết mã thực nghiệm ban đầu. GitHub Copilot hỗ trợ workflow GitHub Actions và tổng hợp số liệu vào `docs/`. Nhóm phải kiểm tra tài liệu, xác thực kết quả, hiểu công thức/code và cập nhật khai báo theo sử dụng thực tế.
+**Khai báo AI:** Nhóm có sử dụng các công cụ AI để hỗ trợ nghiên cứu. OpenAI Codex hỗ trợ soạn proposal, khung phân tích, refactor phần dùng chung/diagnostics, runner tái hiện, kiểm tra và bản thảo report; Claude Code hỗ trợ viết mã thực nghiệm ban đầu. GitHub Copilot hỗ trợ workflow GitHub Actions và tổng hợp số liệu vào `docs/`.
 
 ## Tài liệu
 
