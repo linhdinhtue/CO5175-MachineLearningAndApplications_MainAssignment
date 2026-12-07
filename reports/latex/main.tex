@@ -135,7 +135,7 @@ Logistic dự đoán xác suất thu nhập cao cho hồ sơ này là 0.699. Ở
 \section{Tái hiện có điều chỉnh thí nghiệm trong bài báo SHAP}
 Nhóm chọn Hình 3 và hai trò chơi của Hình 4 trong Lundberg \& Lee \cite{shap} để tái hiện. Với Hình 3, nhóm dựng cây dense 10 biến và sparse 100 biến, rồi liệt kê coalition trên các biến cây thực sự dùng để tính đáp án Shapley chính xác. Phạm vi này tập trung vào thuật toán attribution; khảo sát người dùng, DeepLIFT và MNIST nằm ngoài thực nghiệm của nhóm.
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{reproduction.png}
-\caption{Figure 3 v2: median và percentile 10--90 qua 200 lần ước lượng mỗi ngân sách. Dải tô không phải khoảng tin cậy của trung bình.}\end{figure}
+\caption{Figure 3: median và percentile 10--90 qua 200 lần ước lượng mỗi ngân sách. Dải tô không phải khoảng tin cậy của trung bình.}\end{figure}
 Ở phiên bản đầu, nhóm cấp ngân sách sampling cho một biến; cây sparse học thêm split trên biến 61. Ở phiên bản hai, nhóm giới hạn split để cây dùng ba biến, thêm Kernel top-10 và cấp cho biến được chọn ngân sách $n/M$. Cách này mô phỏng phân bổ ngân sách theo số biến nhưng chỉ tính biến được vẽ. Do chưa đếm thống nhất mọi lượt đánh giá nội bộ và có nhiều thay đổi giữa hai phiên bản, nhóm giới hạn việc so sánh ở từng thiết lập đã công bố.
 \begin{table}[H]\centering\small\caption{Kết quả tái hiện và chênh lệch.}
 \begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule Thí nghiệm & Tham chiếu & Kết quả nhóm\\\midrule
