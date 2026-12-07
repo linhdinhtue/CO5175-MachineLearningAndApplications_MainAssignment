@@ -1,8 +1,8 @@
-# Bảng bằng chứng tự sinh từ artifact của nhóm
+# Bảng tổng hợp kết quả thực nghiệm
 
-Đã tính lại 6 metric từ 21 tệp dự đoán; sai số cho phép 1e-10. Đây là kiểm tra artifact cũ, không phải huấn luyện lại. Std dùng ddof=1.
+Nhóm tính lại 6 chỉ số từ 21 tệp dự đoán đã lưu với sai số cho phép là 1e-10. Bảng trình bày giá trị trung bình và độ lệch chuẩn mẫu (ddof=1).
 
-| Model | roc_auc | average_precision | f1 | balanced_accuracy | accuracy | log_loss |
+| Mô hình | roc_auc | average_precision | f1 | balanced_accuracy | accuracy | log_loss |
 | --- | --- | --- | --- | --- | --- | --- |
 | Logistic L1 | 0.9033 ± 0.0002 | 0.7580 ± 0.0002 | 0.6553 ± 0.0008 | 0.7634 ± 0.0005 | 0.8521 ± 0.0003 | 0.3206 ± 0.0002 |
 | Logistic L2 | 0.9035 ± 0.0001 | 0.7581 ± 0.0000 | 0.6556 ± 0.0004 | 0.7634 ± 0.0002 | 0.8524 ± 0.0002 | 0.3204 ± 0.0000 |
@@ -12,9 +12,9 @@
 | EBM GAM (1 config) | 0.9267 ± 0.0002 | 0.8254 ± 0.0003 | 0.7069 ± 0.0012 | 0.7958 ± 0.0008 | 0.8727 ± 0.0005 | 0.2768 ± 0.0003 |
 | EBM GA2M (1 config) | 0.9272 ± 0.0002 | 0.8266 ± 0.0004 | 0.7088 ± 0.0009 | 0.7973 ± 0.0007 | 0.8732 ± 0.0004 | 0.2758 ± 0.0004 |
 
-## Ablation tại C=1
+## Ảnh hưởng của dạng điều chuẩn khi C=1
 
-| Penalty | ROC-AUC | Active coefficients | Refit seconds |
+| Dạng điều chuẩn | ROC-AUC | Số hệ số hoạt động | Thời gian huấn luyện lại (giây) |
 | --- | --- | --- | --- |
 | elasticnet | 0.9033 ± 0.0000 | 66.0000 ± 0.0000 | 7.5851 ± 0.0091 |
 | l1 | 0.9033 ± 0.0000 | 63.0000 ± 0.0000 | 11.2287 ± 0.0328 |

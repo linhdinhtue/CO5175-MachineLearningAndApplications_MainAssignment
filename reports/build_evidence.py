@@ -55,14 +55,14 @@ def main():
         rows.append([label] + [f"{frame[m].mean():.4f} ± {frame[m].std(ddof=1):.4f}" for m in METRICS])
         for source in sources:
             source_rows.append([f"{folder}/{source.name}", hashlib.sha256(source.read_bytes()).hexdigest()])
-    content = "# Bảng bằng chứng tự sinh từ artifact của nhóm\n\n"
-    content += f"Đã tính lại {len(METRICS)} metric từ {count} tệp dự đoán; sai số cho phép 1e-10. "
-    content += "Đây là kiểm tra artifact cũ, không phải huấn luyện lại. Std dùng ddof=1.\n\n"
-    content += table(["Model", *METRICS], rows)
-    content += "\n\n## Ablation tại C=1\n\n"
+    content = "# Bảng tổng hợp kết quả thực nghiệm\n\n"
+    content += f"Nhóm tính lại {len(METRICS)} chỉ số từ {count} tệp dự đoán đã lưu với sai số cho phép là 1e-10. "
+    content += "Bảng trình bày giá trị trung bình và độ lệch chuẩn mẫu (ddof=1).\n\n"
+    content += table(["Mô hình", *METRICS], rows)
+    content += "\n\n## Ảnh hưởng của dạng điều chuẩn khi C=1\n\n"
     ablation_path = args.artifacts_root / "ablation-3" / "ablation_metrics.csv"
     ablation = pd.read_csv(ablation_path)
-    content += table(["Penalty", "ROC-AUC", "Active coefficients", "Refit seconds"], [
+    content += table(["Dạng điều chuẩn", "ROC-AUC", "Số hệ số hoạt động", "Thời gian huấn luyện lại (giây)"], [
         [name] + [f"{g[m].mean():.4f} ± {g[m].std(ddof=1):.4f}" for m in ["roc_auc", "n_active_coef", "refit_seconds"]]
         for name, g in ablation.groupby("variant")
     ])
