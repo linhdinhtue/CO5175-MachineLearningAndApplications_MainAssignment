@@ -93,7 +93,7 @@ Biến số & Mean & Std & Min & Median & Q3 (75\%) & Max\\\midrule
 \end{tabular}\end{table}
 \source{results/data_check-1/train_describe.csv}
 
-\finding{Phân tích dữ liệu cho thấy ba đặc điểm chi phối thiết kế: (1) lệch lớp vừa phải ($\approx 24\%$ dương) nên cần Stratified CV và ROC-AUC/AP/F1; (2) biến số lệch phải mạnh (\texttt{capital-gain}/\texttt{loss}) đòi hỏi chuẩn hóa cho Logistic và gợi ý khả năng các phương pháp phi tuyến sẽ cho kết quả tốt hơn (GBDT/EBM); (3) chênh lệch quy mô nhóm (\texttt{sex}: 66,92\% Male; \texttt{race}: 85,43\% White) làm cơ sở cho phân tích nhóm ở Mục 6.2.}
+\finding{Phân tích dữ liệu cho thấy ba đặc điểm chi phối thiết kế: (1) lệch lớp vừa phải ($\approx 24\%$ dương) nên cần Stratified CV và ROC-AUC/AP/F1; (2) biến số lệch phải mạnh (\texttt{capital-gain}/\texttt{loss}) đòi hỏi chuẩn hóa cho Logistic và gợi ý khả năng các phương pháp phi tuyến sẽ cho kết quả tốt hơn (GBDT/EBM); (3) chênh lệch quy mô nhóm (\texttt{sex}: 66,92\% Male; \texttt{race}: 85,43\% White).}
 
 \subsection{Tiền xử lý, baseline và chống rò rỉ}
 
