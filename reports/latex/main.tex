@@ -109,40 +109,43 @@ Từ góc độ xAI, nghiên cứu này khảo sát trực tiếp sự đánh đ
 
 Mục tiêu cốt lõi của báo cáo không phải chứng minh mô hình nào ``thắng'' về độ chính xác, mà là phân tích toàn diện sự đánh đổi hiệu năng -- khả năng giải thích, kiểm chứng tính chất cộng tính (\textit{local accuracy}) và hiệu quả mẫu của SHAP theo bài báo nền tảng của Lundberg \& Lee (2017) \cite{lundberg2017}, đồng thời đánh giá độ ổn định của giải thích qua bootstrap và các chênh lệch theo nhóm nhân khẩu học.
 
-\subsection{Các hướng tiếp cận và câu hỏi nghiên cứu}
+\subsection{Các hướng tiếp cận xAI và câu hỏi nghiên cứu}
+Theo đúng mô tả của Chủ đề 1 (\textit{Interpretable Regression \& Explainability}), nghiên cứu đối chiếu ba nhóm mô hình trên trục từ diễn giải nội tại đến giải thích hậu nghiệm:
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Hướng} & \textbf{Ưu điểm} & \textbf{Giới hạn} \\
+\textbf{Hướng tiếp cận xAI} & \textbf{Cơ chế giải thích \& Ưu điểm} & \textbf{Giới hạn} \\
 \midrule
-Logistic có regularization & Hàm dự đoán gọn, đọc hệ số và odds ratio; L1/Elastic Net có thể tạo nghiệm thưa & Tuyến tính trên log-odds; quan hệ phi tuyến cần thiết kế thêm đặc trưng \\
-GBDT + SHAP & Học được quan hệ phi tuyến; khảo sát đóng góp theo từng quan sát & Ensemble khó đọc toàn bộ; attribution phụ thuộc cách định nghĩa giá trị nền/đặc trưng vắng mặt \\
-EBM/GAM, GA2M & Biểu diễn bằng hàm một biến và một số tương tác & Nhiều hàm/bin vẫn cần người đọc kiểm tra; chi phí fit và kích thước không nhất thiết nhỏ \\
+Logistic Regression có regularization (L1, L2, Elastic Net) \cite{tibshirani1996,zou2005} & \textit{Diễn giải nội tại (tuyến tính):} đọc trực tiếp hệ số $\beta$ và \textit{odds ratio}; L1/Elastic Net tạo nghiệm thưa giúp cô lập đặc trưng quan trọng & Giả định tuyến tính trên log-odds; không tự nắm bắt quan hệ phi tuyến hoặc tương tác nếu không tạo đặc trưng thủ công \\
+GAM / EBM (GA2M) \cite{nori2019} & \textit{Diễn giải nội tại (cộng tính phi tuyến):} biểu diễn bằng các hàm một biến $f_j(x_j)$ và một số cặp tương tác $f_{jk}(x_j,x_k)$ đọc được theo từng thành phần & Nhiều bin/hàm thành phần và cặp tương tác vẫn đòi hỏi công sức kiểm tra; chi phí fit cao hơn Logistic \\
+GBDT + SHAP \cite{lundberg2017} & \textit{Giải thích hậu nghiệm cho hộp đen:} GBDT học quan hệ phi tuyến/tương tác bậc cao; SHAP phân rã dự đoán theo từng quan sát và toàn cục & Cấu trúc hàng trăm cây không thể đọc trực tiếp; attribution phụ thuộc lựa chọn tập nền (\textit{background}) và giả định độc lập đặc trưng \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Các câu hỏi nghiên cứu và bằng chứng được tổ chức như sau:
+Trong phạm vi yêu cầu tối thiểu của Chủ đề 1, nhóm triển khai đầy đủ hồi quy có regularization (L1, L2, Elastic Net) với chọn siêu tham số bằng cross-validation, và chọn \textbf{GBDT} làm mô hình hộp đen đại diện để đối chiếu trực tiếp với hệ số Logistic và giá trị SHAP (mạng nơ-ron \textbf{MLP} được nêu trong mô tả tham khảo của đề bài không được triển khai trong phiên bản này). Các hướng mở rộng của đề bài gồm kiểm tra độ ổn định giải thích bằng bootstrap và phân tích công bằng (\textit{fairness}) theo nhóm nhân khẩu học được thực hiện ở phần mở rộng.
+
+Các câu hỏi nghiên cứu trọng tâm về xAI được tổ chức như sau:
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Câu hỏi} & \textbf{Thí nghiệm trả lời} & \textbf{Phạm vi kết luận} \\
+\textbf{Câu hỏi nghiên cứu (xAI)} & \textbf{Thí nghiệm trả lời} & \textbf{Phạm vi kết luận} \\
 \midrule
-RQ1. GBDT cải thiện hiệu năng so với Logistic bao nhiêu? & Tuning ba seed; paired bootstrap test & Adult, các grid và split đã xét \\
-RQ2. Penalty ảnh hưởng hiệu năng và độ thưa thế nào? & Ablation C=1, cùng pipeline & So loại penalty tại một C; không so với mô hình không regularization \\
-RQ3. Hệ số/SHAP khác nhau ở đâu và ổn định đến đâu? & Coefficient, global/local SHAP, bootstrap train & Giải thích hành vi mô hình; ổn định global có điều kiện \\
-RQ4 (mở rộng). EBM và phân tích nhóm bổ sung gì cho đánh đổi accuracy--interpretability? & GAM/GA2M, dependence, group metrics & Thăm dò cấu trúc và khác biệt nhóm; chưa đo khả năng hiểu của người dùng \\
+RQ1 (Đánh đổi Accuracy--Interpretability). Mức đánh đổi giữa mô hình hộp kính (Logistic, EBM) và hộp đen (GBDT) là bao nhiêu? & Tuning 3 seed (5-fold CV); khảo sát EBM GAM/GA2M; paired bootstrap test & Trên tập Adult với không gian tìm kiếm đã xét; EBM là khảo sát bổ sung (1 cấu hình/biến thể) \\
+RQ2 (Regularization \& Độ thưa). L1, L2 và Elastic Net ảnh hưởng thế nào đến độ gọn của mô hình tuyến tính? & Ablation tại $C=1$ cùng pipeline/solver; đếm hệ số $|\beta|>10^{-6}$ & So sánh loại penalty tại một mức $C$ cố định; độ thưa là chỉ báo cấu trúc, chưa đo mức hiểu của người dùng \\
+RQ3 (Diễn giải nội tại vs. SHAP). Hệ số, hàm EBM và SHAP (toàn cục/cục bộ) phản ánh cơ chế mô hình khác nhau ra sao? & So sánh hệ số, \textit{odds ratio}, \texttt{mean|SHAP|}, ca bất đồng, và tái hiện Figure 3--4 \cite{lundberg2017} & Giải thích hành vi mô hình theo tập nền đã chọn; không mang ý nghĩa nhân quả \\
+RQ4 (Mở rộng xAI: Ổn định \& Công bằng). Lời giải thích có ổn định qua bootstrap và mô hình có chênh lệch theo nhóm dân số? & Bootstrap train 30 lần (Spearman, Jaccard Top-5); group metrics theo \texttt{sex}, \texttt{race} & Ổn định có điều kiện trên hyperparameter cố định; phân tích nhóm mang tính mô tả \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Paper SHAP \cite{lundberg2017} là tài liệu tái hiện; InterpretML \cite{nori2019} cung cấp hướng mở rộng EBM. Nhóm phân biệt việc áp dụng SHAP trên Adult với tái hiện thí nghiệm của paper.
+Nhóm phân biệt rạch ròi hai phần sử dụng tài liệu gốc: (i) tái hiện các thí nghiệm lý thuyết của bài báo SHAP \cite{lundberg2017} (Figure 3 và Figure 4) để kiểm chứng tính chất cộng tính (\textit{local accuracy}) và hiệu quả mẫu; và (ii) ứng dụng SHAP cùng InterpretML/EBM \cite{nori2019} trên dữ liệu Adult.
 
 \section{Methods / Approaches}
 
@@ -389,6 +392,12 @@ RQ1: trong artifact nhóm, GBDT hơn Logistic trên các metric đã đo. RQ2: l
 Giới hạn gồm một dataset, bản ghi trùng được giữ, test cố định, chỉ ba seed, ngân sách tính theo số lần fit, EBM chưa tuning và các phân tích mở rộng được thiết kế sau khi xem kết quả. Không kết luận quan hệ nhân quả từ hệ số/SHAP. Bằng chứng phản biện cần được giữ nguyên khi chuyển sang slide/video; tránh rút gọn thành ``EBM luôn tốt nhất'' hoặc ``SHAP giải thích nguyên nhân''.
 
 \begin{thebibliography}{9}
+\bibitem{tibshirani1996}
+Tibshirani, R. (1996). Regression Shrinkage and Selection via the Lasso. \textit{Journal of the Royal Statistical Society: Series B (Methodological)}, 58(1), 267--288.
+
+\bibitem{zou2005}
+Zou, H., \& Hastie, T. (2005). Regularization and Variable Selection via the Elastic Net. \textit{Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 67(2), 301--320.
+
 \bibitem{lundberg2017}
 Lundberg, S. M., \& Lee, S.-I. (2017). \textit{A Unified Approach to Interpreting Model Predictions}. \url{https://arxiv.org/abs/1705.07874}.
 
