@@ -54,7 +54,7 @@ $$
 \right].
 $$
 
-L1 ứng với \($\alpha=1$\), L2 ứng với \($\alpha=0$\); intercept không bị phạt. Dự kiến dùng solver SAGA; `C` điều khiển nghịch độ mạnh regularization, cần đối chiếu chuẩn hóa loss của phiên bản thư viện khi liên hệ với \($\lambda$\). GBDT học cộng dồn cây để giảm log-loss. SHAP phân rã đầu ra thành giá trị nền và đóng góp đặc trưng; giải thích không đồng nghĩa với quan hệ nhân quả.
+L1 ứng với $\alpha=1$, L2 ứng với $\alpha=0$; intercept không bị phạt. Dự kiến dùng solver SAGA; `C` điều khiển nghịch độ mạnh regularization, cần đối chiếu chuẩn hóa loss của phiên bản thư viện khi liên hệ với $\lambda$. GBDT học cộng dồn cây để giảm log-loss. SHAP phân rã đầu ra thành giá trị nền và đóng góp đặc trưng; giải thích không đồng nghĩa với quan hệ nhân quả.
 
 ## 3. Bộ dữ liệu và thiết kế thực nghiệm
 
