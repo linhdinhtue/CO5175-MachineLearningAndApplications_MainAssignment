@@ -120,7 +120,7 @@ Trong thí nghiệm ablation, nhóm chỉ thay dạng điều chuẩn tại C=1,
 L1 & $0.903317\pm2.41\times10^{-8}$ & 63 & 11.229\\L2 & $0.903339\pm6.04\times10^{-8}$ & 81 & 5.481\\Elastic Net & $0.903343\pm8.45\times10^{-8}$ & 66 & 7.585\\\bottomrule\end{tabular}\end{table}
 \source{results/ablation-3/ablation_metrics.csv}
 Chênh lệch AUC lớn nhất khoảng 0.000026, trong khi L1 có 18 và Elastic Net có 15 hệ số gần/bằng 0. Đây là cột sau mã hóa, không phải số biến gốc bị loại. Mô hình vẫn lưu toàn bộ vector hệ số, kể cả các giá trị bằng 0. Cùng C không bảo đảm các dạng điều chuẩn có mức phạt hiệu dụng như nhau. Nhóm chưa có mô hình không điều chuẩn làm đối chứng nên chưa đo được lợi ích của điều chuẩn so với việc bỏ hoàn toàn thành phần phạt.
-\finding{Trong thiết lập đã xét, GBDT cải thiện hiệu năng dự đoán, còn việc thay dạng điều chuẩn ảnh hưởng rõ đến độ thưa hơn là hiệu năng. Chưa chứng minh người dùng hiểu mô hình thưa tốt hơn. GBDT extended (AUC khoảng 0.9273) là thử nghiệm sau đó, không gộp vào cuộc so sánh ngân sách ban đầu.}
+\finding{Trong thiết lập đã xét, GBDT cải thiện hiệu năng dự đoán, còn việc thay dạng điều chuẩn ảnh hưởng rõ đến độ thưa hơn là hiệu năng. Chưa chứng minh người dùng hiểu mô hình thưa tốt hơn.}
 
 \section{Giải thích hệ số và dự đoán cá nhân}
 \subsection{RQ3: hệ số và SHAP bổ sung cho nhau}
