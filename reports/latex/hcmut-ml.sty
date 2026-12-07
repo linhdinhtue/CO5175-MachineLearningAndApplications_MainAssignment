@@ -1,0 +1,42 @@
+% Adapted from reports/g3report.sty in CO5177_DataVisualization_Assignment.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hcmut-ml}[2026/11/27 HCMUT project report adaptation]
+\RequirePackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{SourceSansPro}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Semibold,ItalicFont=*-RegularIt]
+\setmonofont{SourceCodePro}[Extension=.otf,UprightFont=*-Regular,Scale=0.82]
+\RequirePackage[a4paper,top=2.6cm,bottom=2.4cm,left=2.4cm,right=2.4cm,headheight=1.2cm,headsep=0.7cm,footskip=1.1cm]{geometry}
+\RequirePackage{amsmath,amssymb,graphicx,booktabs,tabularx,array,makecell,float,enumitem}
+\RequirePackage[table]{xcolor}
+\RequirePackage{caption,fancyhdr,lastpage,titlesec,microtype,xurl,hyperref}
+\definecolor{bkdark}{HTML}{032B91}
+\definecolor{bklight}{HTML}{1488DB}
+\definecolor{muted}{HTML}{6A736B}
+\definecolor{tint}{HTML}{EEF4FC}
+\hypersetup{colorlinks=true,linkcolor=bkdark,urlcolor=bklight,citecolor=bkdark,pdftitle={Interpretable Regression and Explainability on Adult},pdfauthor={Dinh Truong Tue Linh; Dinh Thi Thu Thuy; Hua Phuoc Truong}}
+\graphicspath{{images/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\emergencystretch}{3em}
+\linespread{1.06}
+\setlist{nosep,leftmargin=1.3em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\titleformat{\section}{\sffamily\Large\bfseries\color{bkdark}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{bkdark}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{0pt}{0.7em}
+\titlespacing*{\subsection}{0pt}{0.7em}{0.3em}
+\captionsetup{font=small,labelfont={bf,color=bkdark},labelsep=period}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\raisebox{-0.2\height}{\includegraphics[height=0.65cm]{hcmut-logo.png}}\hspace{0.5em}\parbox[b]{10cm}{\sffamily\footnotesize\textbf{Trường Đại học Bách khoa -- ĐHQG-HCM}\\Machine Learning and Applications | CO5175}}
+\fancyhead[R]{\sffamily\footnotesize HK 261\\2026--2027}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Topic 1 | Interpretable Regression \& Explainability}
+\fancyfoot[R]{\sffamily\footnotesize\thepage/\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\source}[1]{{\footnotesize\color{muted}Nguồn: \path{#1}.\par}}
+\newcommand{\finding}[1]{\par\smallskip\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Nhận định.} #1}}\par\smallskip}
+\newcommand{\confirm}[1]{\textbf{\textcolor{bkdark}{[CẦN XÁC NHẬN: #1]}}}
