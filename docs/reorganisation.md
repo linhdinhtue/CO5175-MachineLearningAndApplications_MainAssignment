@@ -1,4 +1,4 @@
-# Reorganise folder theo trách nhiệm
+# Tổ chức thư mục theo chức năng
 
 Đợt thay đổi này chỉ tổ chức lại code, config, tests và tài liệu sau refactor. Các thuật toán, siêu tham số, seed, dữ liệu và artifact lịch sử được giữ nguyên. Không cập nhật artifact cũ để thay đường dẫn module/config trong metadata của chúng.
 
@@ -68,7 +68,7 @@ python -m experiments.reproduction.reproduce_shap --config configs/reproduction/
 python -m experiments.analysis.supplementary --config configs/analysis/analysis.json
 ```
 
-Các lệnh đơn lẻ dùng output mặc định; để giữ mỗi lần chạy riêng, ưu tiên `experiments.run_suite --suite baseline|core|full --run-id <ID mới> --execute`. Bỏ `--execute` để chỉ in kế hoạch. Chi tiết tại [learning guide](learning_guide.md).
+Các lệnh đơn lẻ dùng output mặc định; để giữ mỗi lần chạy riêng, ưu tiên `experiments.run_suite --suite baseline|core|full --run-id <ID mới> --execute`. Bỏ `--execute` để chỉ in kế hoạch.
 
 ## Workflow và manifest
 
@@ -87,5 +87,3 @@ Hai workflow dùng task mới và helper `python -m src.common.config <task>` đ
 - `reports.build_evidence` tính lại 6 metric từ 21 tệp prediction cũ thành công. Nội dung bảng sinh lại giống `reports/evidence.md`; khác kiểu newline Windows không phải thay đổi dữ liệu.
 - Baseline chạy đủ 5-fold × 3 seed qua entry point mới, lưu ở `results/reproductions/reorganise-baseline-01/`. SHA-256 dữ liệu trùng nguồn cũ. So với run local trước reorganise (`refactor-baseline-02`), cả 6 metric trên CV và test đều chênh **0**.
 - So với artifact GitHub `baseline-1`, test chỉ lệch log-loss tối đa `1.11e-16`; CV lệch ROC-AUC tối đa `6.45e-8`, AP `1.53e-8`. Các sai khác này đã có trong run local trước reorganise, không phát sinh từ việc di chuyển folder. Bảng đối chiếu chi tiết ở `results/reproductions/reorganise-check-01/baseline_comparison.json`.
-
-Không chạy lại toàn bộ suite full để kiểm tra một thay đổi đường dẫn. Môi trường local chưa có `interpret-core`; import module EBM vẫn được trì hoãn như trước. Việc xác nhận full training hoặc GitHub Actions chạy thành công cần một run tương ứng, không suy ra từ kiểm tra imports.

@@ -1,21 +1,21 @@
-# To-do list — Topic 1: Interpretable Regression & Explainability
+# Kế hoạch thực hiện chủ đề 1
 
 > Bám theo quy trình 6 bước (mục 4.1), yêu cầu thực nghiệm/mã nguồn (4.2–4.4), sản phẩm nộp (5.1) và rubric (5.2) trong [00_ML-Assignment-Topics.md](../00_ML-Assignment-Topics.md).
-> Đánh dấu `[x]` khi xong, ghi kèm artifact/tệp làm bằng chứng. Ô `[x]` có ghi **(Thủy)** là phần Thủy đã thực hiện.
+> Ký hiệu `[x]` biểu thị công việc đã hoàn thành. Tên Thủy trong ngoặc ghi nhận phần việc do Đinh Thị Thu Thủy thực hiện.
 
-## Tiến độ hiện tại (cập nhật 2026-11-19)
+## Tiến độ đối chiếu ngày 06/12/2026
 
-| Giai đoạn | Trạng thái | Bằng chứng (artifact GitHub Actions) |
+| Giai đoạn | Trạng thái | Nguồn đối chiếu |
 | --- | --- | --- |
-| 0. Thiết lập | Hạ tầng CI xong; còn phân quyền, chọn hình thức trình bày | `.github/workflows/run-experiment.yml`, `configs/ci_runs.json` |
-| 1. Proposal | Chưa nộp; đã chốt hình paper cần tái hiện | — |
-| 2. Dữ liệu & baseline | Xong phần code/kết quả; còn EDA notebook, lý thuyết, báo cáo tiến độ | `results/`(`data_check-1`, `baseline-1`) |
-| 3. Thực nghiệm | **Xong toàn bộ**: tuning, ablation, SHAP, tái hiện paper (Figure 3, 4), 3 hướng bonus (EBM, ổn định giải thích, fairness), KTC bootstrap, dependence plot | `results/`(`tuning_*-3`, `ablation-3`, `tuning_gbdt_extended-4`, `explain-4`, `reproduce_shap-5`, `reproduce_shap_v2-6`, `tuning_ebm_*-7`, `stability-7`, `analysis-7`) |
-| 4. Hoàn thiện | Đã điền số liệu và viết kết luận RQ1–RQ3 trong docs; README có hướng dẫn chạy; chưa viết báo cáo PDF/slide | `docs/analysis_and_discussion.md`, `README.md` |
+| Thiết lập | Hai quy trình GitHub Actions có chế độ chạy thủ công trên bản `origin/main` đã lưu. Quyền cộng tác và hình thức trình bày chờ xác nhận. | `.github/workflows/` |
+| Đề cương | README có đề cương và danh sách thành viên. Chưa xác nhận bản PDF 1–2 trang và việc nộp qua LMS. | [README](../README.md) |
+| Dữ liệu và mô hình cơ sở | Đã có thống kê dữ liệu, kết quả mô hình cơ sở và nhật ký chạy lại. Notebook EDA đã chạy trên tập huấn luyện, có bảng thống kê và biểu đồ. Chưa xác nhận việc nộp báo cáo tuần 3. | `results/data_check-1/`, `results/baseline-1/` |
+| Thực nghiệm | Có kết quả tinh chỉnh, ablation, giải thích SHAP, tái hiện Hình 3–4 và ba phân tích mở rộng. | [Phân tích và thảo luận](analysis_and_discussion.md) |
+| Báo cáo và trình bày | Đã có báo cáo Markdown, nguồn LaTeX và bản PDF. PDF đã được đồng bộ và kiểm tra sau khi cập nhật EDA, SHAP, thảo luận và phân công. Chưa xác nhận tỷ lệ đóng góp, slide/video và việc nộp bài. | [Báo cáo](../reports/final_report.md), [PDF hiện có](../output/pdf/final_report.pdf) |
 
-## Phần Thủy đã thực hiện: hướng đi, ưu điểm, nhược điểm
+## Phần việc của Thủy trong giai đoạn thực nghiệm ban đầu
 
-Toàn bộ phần code thực nghiệm, kết quả và số liệu trong docs tới thời điểm này do Thủy thực hiện trên nhánh `Thuy-branch`.
+Trong giai đoạn ghi nhận ngày 19/11/2026, Thủy xây dựng mã thực nghiệm và tổng hợp kết quả trên nhánh `Thuy-branch`.
 
 | Hạng mục | Hướng đi đã chọn | Ưu điểm | Nhược điểm / rủi ro |
 | --- | --- | --- | --- |
@@ -32,9 +32,9 @@ Toàn bộ phần code thực nghiệm, kết quả và số liệu trong docs t
 | Bonus: fairness theo nhóm | TPR/FPR/PPV/tỷ lệ chọn theo `sex` và `race` cho 5 mô hình, ngưỡng 0.5; chỉ so nhóm có ≥ 100 mẫu | Nằm trong "Hướng mở rộng" của đề; rẻ (dùng lại dự đoán); cho thấy đánh đổi hiệu năng–diễn giải còn có chiều công bằng | Chỉ mô tả, không can thiệp giảm thiên lệch; nhóm `race` nhỏ nên khoảng cách kém tin cậy; không kết luận "công bằng" từ việc bỏ biến nhạy cảm |
 | Bổ sung phân tích | Bootstrap 1 000 lần trên **test** cho chênh lệch theo cặp (GBDT/EBM − từng Logistic); dependence plot so SHAP GBDT, SHAP Logistic và hàm hình dạng EBM cho 4 biến số | Cho khoảng tin cậy 95% (rubric 30% cần "giải thích kết quả"); kiểm chứng giả thuyết phi tuyến của `age`/`capital-gain` bằng hình | Bootstrap test giữ mô hình cố định (seed 42), không gồm biến thiên do huấn luyện |
 
-## Chiến lược tối đa điểm (theo rubric mục 5.2 của đề)
+## Kế hoạch ban đầu theo tiêu chí đánh giá ở mục 5.2 (19/11/2026)
 
-| Tiêu chí | Trọng số | Đã có | Hướng đã chọn để lấp chỗ trống và lý do |
+| Tiêu chí | Trọng số | Tình trạng lúc lập kế hoạch | Phương án dự kiến lúc lập kế hoạch |
 | --- | --- | --- | --- |
 | Thực nghiệm & phân tích | 30% | Baseline, 3 seed, tuning cùng ngân sách, ablation, SHAP, tái hiện Figure 3–4 có giải thích chênh lệch | Thêm **khoảng tin cậy bootstrap** và **dependence plot** — vì std qua seed ≈ 0 là điểm yếu dễ bị hỏi, và giả thuyết phi tuyến cần bằng chứng trực tiếp |
 | Bonus cải tiến/ứng dụng | +1 | Chưa có | Chọn **cả 3 hướng rẻ**: EBM (trọng tâm), ổn định giải thích, fairness. Lý do: cả 3 đều được đề gợi ý trực tiếp cho Topic 1, chạy được trên CPU miễn phí, và EBM tạo được câu chuyện "cải tiến" rõ ràng: một mô hình vừa đọc được vừa (kỳ vọng) gần hiệu năng GBDT. Không chọn MLP vì không thêm gì cho câu chuyện diễn giải và tốn tuning |
@@ -48,9 +48,9 @@ Toàn bộ phần code thực nghiệm, kết quả và số liệu trong docs t
 ## Giai đoạn 0 — Thiết lập chung (đầu tuần 1)
 
 - [ ] Thêm tất cả thành viên làm collaborator trên GitHub; thống nhất quy ước branch/commit (`feat:`, `fix:`, `docs:`, `exp:`).
-- [x] Cập nhật `.gitignore`: bỏ qua `data/raw/`, `results/*`. **(Thủy)**
+- [x] Cập nhật `.gitignore`: bỏ qua `data/raw/` và `results/reproductions/`; giữ các kết quả lịch sử trong kho mã. **(Thủy)**
 - [x] Chạy thí nghiệm trên GitHub Actions (nhánh `Thuy-branch`, tự chạy khi push; danh sách chạy trong `configs/ci_runs.json`, kết quả là artifact). **(Thủy)**
-- [ ] Đưa workflow lên `main` khi nhóm thống nhất, để có nút **Run workflow** chạy tay.
+- [x] Hai workflow trên bản `origin/main` đã lưu đều khai báo `workflow_dispatch`.
 - [ ] Rút gọn `requirements.txt` còn các gói thực sự dùng; bổ sung `interpret` nếu làm phần EBM.
 - [ ] Chọn hình thức trình bày: A (thuyết trình 20' + Q&A) hoặc B (video 10').
 
@@ -59,7 +59,7 @@ Toàn bộ phần code thực nghiệm, kết quả và số liệu trong docs t
 - [ ] Rút gọn proposal xuống **1–2 trang** (đề yêu cầu); chuyển chi tiết sang `docs/analysis_and_discussion.md`.
 - [ ] Ghi phân công thực tế (tên + MSSV) trong bảng tiến độ của README.
 - [x] Đọc Lundberg & Lee (2017), chốt **hình/thí nghiệm gốc**: Figure 3 (mục 5.1) và Figure 4 (mục 5.2) — ghi trong mục 6 của docs. **(Thủy)**
-- [ ] Bổ sung tài liệu InterpretML (Nori et al., 2019) vào danh mục tham khảo.
+- [x] Đã dẫn Nori và cộng sự (2019) về InterpretML trong mục 6 của báo cáo.
 - [x] Chốt hướng **bonus**: cả 3 hướng EBM (trọng tâm), ổn định giải thích, fairness — lý do xem mục "Chiến lược tối đa điểm". **(Thủy)**
 - [ ] Xuất proposal ra PDF và nộp qua LMS (trưởng nhóm nộp).
 
@@ -69,18 +69,19 @@ Toàn bộ phần code thực nghiệm, kết quả và số liệu trong docs t
 - [x] `src/data/loader.py`: tải Adult (`adult.data`, `adult.test`) từ UCI. — `data_check-1` **(Thủy)**
 - [x] `data_meta.json`: URL nguồn, SHA-256, số dòng, tỷ lệ nhãn train/test. — `data_check-1` **(Thủy)**
 - [x] Chuẩn hóa nhãn (`>50K.` → `>50K`), `?` → missing, giữ bản ghi trùng (24 train / 5 test). — `data_check-1` **(Thủy)**
-- [ ] Notebook `notebooks/view_data.ipynb`: EDA cơ bản (phân bố nhãn, missing, biến số/phân loại, tương quan).
+- [x] Đã chạy [notebook EDA](../notebooks/view_data.ipynb) trên tập huấn luyện Adult và phân tích phân bố nhãn, giá trị thiếu, biến số, biến phân loại và tương quan.
 
 ### 2.2 Pipeline & baseline
 - [x] `src/data/preprocessing.py`: `ColumnTransformer` (median/mode impute, one-hot, `StandardScaler` cho Logistic); bỏ `fnlwgt`, `education`. **(Thủy)**
 - [x] Stratified 5-fold theo seed {42, 2026, 5175} (trong `experiments/modeling/baseline.py`, `experiments/modeling/tuning.py`). **(Thủy)**
 - [x] `src/evaluation/metrics.py`: ROC-AUC, AP, F1, balanced accuracy, accuracy, log-loss (ngưỡng 0.5). **(Thủy)**
 - [x] `configs/modeling/baseline.json` + `experiments/modeling/baseline.py`: Logistic L2 `C=1`, 3 seed — test ROC-AUC 0.9033. — `baseline-1` **(Thủy)**
-- [x] Ghi metadata máy (CPU, RAM, OS, phiên bản thư viện) vào `env.json` của mỗi artifact. **(Thủy)**
+- [x] Lưu số CPU logic, dung lượng RAM, hệ điều hành và phiên bản thư viện trong `env.json`; tên mẫu CPU để trống trong kết quả baseline. **(Thủy)**
 
 ### 2.3 Lý thuyết
-- [ ] Hệ thống hóa các hướng tiếp cận (mô hình nội tại vs hậu nghiệm: Lasso, Elastic Net, GAM/EBM, LIME, SHAP) kèm ưu/nhược điểm.
-- [ ] Viết phần toán: loss Logistic + penalty, solver SAGA, GBDT (gradient boosting trên log-loss), Shapley values và 3 tính chất (local accuracy, missingness, consistency).
+- [x] Đã so sánh các phương pháp diễn giải nội tại và hậu nghiệm trong mục 1.2, 2 và 3.6 của báo cáo.
+- [x] Mục 2 trình bày hàm mất mát, điều chuẩn, SAGA, GBDT, giá trị Shapley và tính cộng.
+- [x] Đã giải thích missingness và consistency, liên hệ với dữ liệu thiếu và trường hợp hai mô hình dự đoán khác nhau trong [mục 2.3 của báo cáo](../reports/final_report.md).
 - [ ] Báo cáo tiến độ ngắn (kết quả baseline) — nộp **cuối tuần 3** ◆.
 
 ## Giai đoạn 3 — Tái hiện & thực nghiệm (tuần 4–6)
@@ -88,7 +89,7 @@ Toàn bộ phần code thực nghiệm, kết quả và số liệu trong docs t
 ### 3.1 Tuning mô hình chính
 - [x] `configs/modeling/tuning_*.json` cho L1, L2, Elastic Net, GBDT (12 cấu hình mỗi biến thể). — `tuning_*-3` **(Thủy)**
 - [x] `experiments/modeling/tuning.py`: `GridSearchCV` theo ROC-AUC, refit toàn train, đánh giá test; lưu `cv_results_`, tham số tốt nhất, dự đoán test, thời gian tuning/refit/inference. — `tuning_*-3` **(Thủy)**
-- [x] Ghi lại convergence warning và cấu hình lỗi (không loại âm thầm). **(Thủy)**
+- [x] Mã hiện tại ghi cảnh báo hội tụ theo từng fold và số lượt huấn luyện lỗi. Kết quả tuning lịch sử chưa có đầy đủ nhật ký theo fold.
 - [x] Đếm kích thước mô hình: hệ số + intercept (Logistic); số cây/nút/lá (GBDT); dung lượng model. **(Thủy)**
 - [x] Chênh lệch theo cặp kèm KTC bootstrap 95% trên test: GBDT − Elastic Net ROC-AUC +0.0236 [0.0212, 0.0261]; GBDT − EBM chứa 0. — `analysis-7` **(Thủy)**
 - [x] Phân tích độ nhạy GBDT với lưới mở rộng — chỉ +0.0003 ROC-AUC, khoảng cách GBDT–Logistic không bị ước lượng thấp. — `tuning_gbdt_extended-4` **(Thủy)**
@@ -121,16 +122,21 @@ Toàn bộ phần code thực nghiệm, kết quả và số liệu trong docs t
 ### 4.1 Phân tích
 - [x] Điền bảng kết quả chính, bảng ablation, bảng SHAP trong docs từ artifact. **(Thủy)**
 - [x] Viết thảo luận và kết luận RQ1–RQ3, hạn chế (mục 7.5 docs) — dùng làm khung cho báo cáo PDF. **(Thủy)**
+- [x] Đã đối chiếu sáu chỉ số từ 21 tệp dự đoán đã lưu; xem [bảng kiểm chứng](../reports/evidence_review.md).
 - [ ] Rà soát: mọi con số trong báo cáo truy được tới artifact.
 
 ### 4.2 Báo cáo PDF (8–12 trang, Overleaf/LaTeX)
-- [ ] a) Introduction — bài toán, ứng dụng, các hướng tiếp cận, lý do chọn.
-- [ ] b) Methods — pipeline, công thức cốt lõi.
-- [ ] c) Experiments — cài đặt, dataset, kết quả, ablation, thảo luận.
-- [ ] d) Improvement/application (bonus).
-- [ ] e) Conclusion & limitations; f) References.
-- [ ] g) Phụ lục: bảng phân công + **% đóng góp từng người**; khai báo AI (công cụ nào, phần nào).
-- [ ] Đọc chéo, kiểm tra đạo văn/trích dẫn.
+- [x] a) Introduction — bài toán, ứng dụng, các hướng tiếp cận, lý do chọn.
+- [x] b) Methods — pipeline, công thức cốt lõi.
+- [x] c) Experiments — cài đặt, dataset, kết quả, ablation, thảo luận.
+- [x] d) Improvement/application (bonus).
+- [x] Kết luận, hạn chế và tài liệu tham khảo (mục 5–6 của báo cáo).
+- [x] f) References.
+- [x] Phụ lục B có bảng phần việc và khai báo sử dụng AI.
+- [ ] Xác nhận phần việc còn trống và tỷ lệ đóng góp của từng thành viên.
+- [x] Đã rà soát và chỉnh sửa phần thảo luận, kết luận và ghi nhận đóng góp trong bản Markdown.
+- [ ] Hoàn tất kiểm tra đạo văn và đối chiếu trích dẫn.
+- [x] Đã đồng bộ bản LaTeX với Markdown, xuất và kiểm tra PDF cuối.
 
 ### 4.3 Mã nguồn & tái lập
 - [x] Script chạy toàn bộ qua `configs/ci_runs.json` (CI) và bảng lệnh chạy cục bộ trong README mục 6.1. **(Thủy)**

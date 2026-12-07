@@ -1,13 +1,15 @@
-# Interpretable Regression & Explainability
+# Hồi quy có khả năng diễn giải và giải thích dự đoán trên bộ dữ liệu Adult
 
-Code thực nghiệm và kết quả của Thủy đã được merge về dự án. Repository hiện phục vụ ba việc: **đọc hiểu phương pháp, chạy tái hiện độc lập và viết báo cáo theo mục 4 của đề**. Phần proposal lịch sử được giữ bên dưới; trạng thái triển khai không còn là “chưa có kết quả”.
+Kho mã nguồn của **Nhóm 8** gồm mã thực nghiệm, kết quả và tài liệu tái lập. Phần đề cương bên dưới ghi lại kế hoạch ban đầu.
 
 | Bắt đầu ở đâu? | Tài liệu / lệnh |
 | --- | --- |
-| Học code theo luồng dữ liệu và mục 4 | [Learning guide](docs/learning_guide.md) |
 | Cấu trúc subfolder và thay đổi đường dẫn | [Reorganisation](docs/reorganisation.md) |
 | Phân tích chi tiết của nhóm | [Analysis and discussion](docs/analysis_and_discussion.md) |
 | Bản thảo report theo cấu trúc đề | [Report](reports/report.md) |
+| Báo cáo đối chiếu kết quả | [Final report](reports/final_report.md) |
+| Nguồn LaTeX Nhóm 8 và hướng dẫn | [main.tex](reports/latex/main.tex), [README LaTeX](reports/latex/README.md) |
+| Gói nguồn LaTeX mới nhất | [ZIP LaTeX](output/pdf/final_report_latex.zip) |
 | Bảng số liệu có kiểm tra dự đoán | [Evidence](reports/evidence.md), sinh bằng `python -m reports.build_evidence` |
 | Kiểm tra code nhanh | `python -m unittest discover -s tests -v` |
 | Lập kế hoạch chạy lại | `python -m experiments.run_suite --suite baseline --run-id my-baseline-01` |
@@ -15,7 +17,9 @@ Code thực nghiệm và kết quả của Thủy đã được merge về dự 
 
 Giữ nguyên artifact của nhóm trong `results/*-<run-number>/`. Chạy lại với ID mới, so config/checksum/metric trước khi đưa số liệu mới vào báo cáo. Các config `explain`, `stability`, `analysis` dùng hyperparameter cố định từ lần chạy cũ; xem hướng dẫn khi tuning lại chọn cấu hình khác. `configs/suites.json` chứa ba bộ `baseline`, `core`, `full`; `configs/ci_runs.json` đang rỗng nên CI push hiện không chạy thí nghiệm nào.
 
-## Proposal và protocol của nhóm
+**Cập nhật báo cáo 07/12/2026:** nguồn LaTeX xưng “nhóm”, trình bày quá trình thực nghiệm lại và đối chiếu kết quả theo Topic 1. Phần Adult là thực nghiệm ứng dụng; phần tái hiện bài báo SHAP có phạm vi và điều chỉnh riêng. ZIP đã đồng bộ với nguồn. Lần này chỉ cập nhật nguồn, không biên dịch PDF; các PDF có sẵn chưa phản ánh toàn bộ thay đổi mới. Phần việc chưa xác nhận và tỷ lệ đóng góp vẫn được ghi rõ trong phụ lục.
+
+## Đề cương và quy trình thực nghiệm
 
 **Học phần:** Machine Learning and Applications · **Chủ đề:** Topic 1
 **Trạng thái:** Nội dung proposal/protocol được lưu để đối chiếu với code. Đã có artifact thực nghiệm; việc proposal đã được nộp/duyệt cần nhóm xác nhận riêng, không suy ra từ trạng thái code.
@@ -29,11 +33,11 @@ Giữ nguyên artifact của nhóm trong `results/*-<run-number>/`. Chạy lại
 
 ## 1. Bài toán và mục tiêu
 
-Nghiên cứu đánh đổi giữa hiệu năng dự đoán và khả năng diễn giải khi so sánh Logistic Regression với regularization L1, L2, Elastic Net và Gradient Boosting Decision Trees (GBDT). Dataset đề xuất là **UCI Adult**, với nhãn nhị phân thu nhập trên 50.000 USD/năm. Đây là bài toán phân loại dùng Logistic Regression, phù hợp mô tả Topic 1; không dùng metric hồi quy như RMSE.
+Nhóm thực nghiệm và phân tích sự đánh đổi giữa hiệu năng dự đoán và khả năng diễn giải khi so sánh Logistic Regression với regularization L1, L2, Elastic Net và Gradient Boosting Decision Trees (GBDT). Dataset đề xuất là **UCI Adult**, với nhãn nhị phân thu nhập trên 50.000 USD/năm. Đây là bài toán phân loại dùng Logistic Regression, phù hợp mô tả Topic 1; không dùng metric hồi quy như RMSE.
 
-Ba câu hỏi nghiên cứu: (RQ1) GBDT cải thiện hiệu năng bao nhiêu so với Logistic Regression? (RQ2) Regularization ảnh hưởng thế nào đến hiệu năng và độ thưa của hệ số? (RQ3) Hệ số và SHAP cung cấp thông tin gì về dự đoán, và giới hạn của mỗi cách giải thích là gì? Không đặt trước kết luận mô hình nào thắng.
+Ba câu hỏi thực nghiệm trong đề cương: (RQ1) GBDT cải thiện hiệu năng bao nhiêu so với Logistic Regression? (RQ2) Regularization ảnh hưởng thế nào đến hiệu năng và độ thưa của hệ số? (RQ3) Hệ số và SHAP cung cấp thông tin gì về dự đoán, và giới hạn của mỗi cách giải thích là gì? Không đặt trước kết luận mô hình nào thắng.
 
-## 2. Paper chính và phương pháp
+## 2. Bài báo tham khảo chính và phương pháp
 
 **Paper chính:** Lundberg & Lee (2017), *A Unified Approach to Interpreting Model Predictions* [1]. Phạm vi tái hiện đề xuất là mô hình giải thích cộng tính và một thí nghiệm kiểm tra local accuracy trên bài toán nhỏ có thể tính Shapley chính xác; sau đó áp dụng giải thích lên GBDT trên Adult. Phần Adult là thực nghiệm ứng dụng, không được gọi là tái hiện nguyên vẹn benchmark của paper. Khi đọc paper ở tuần 2, phải chốt hình/bảng/thí nghiệm gốc để đối chiếu, thiết lập tương ứng và số liệu tham chiếu trước khi chạy; nếu không tái lập được, báo cáo rõ giới hạn này.
 
@@ -52,7 +56,7 @@ $$
 
 L1 ứng với \(\alpha=1\), L2 ứng với \(\alpha=0\); intercept không bị phạt. Dự kiến dùng solver SAGA; `C` điều khiển nghịch độ mạnh regularization, cần đối chiếu chuẩn hóa loss của phiên bản thư viện khi liên hệ với \(\lambda\). GBDT học cộng dồn cây để giảm log-loss. SHAP phân rã đầu ra thành giá trị nền và đóng góp đặc trưng; giải thích không đồng nghĩa với quan hệ nhân quả.
 
-## 3. Dataset và thiết kế thực nghiệm
+## 3. Bộ dữ liệu và thiết kế thực nghiệm
 
 Dùng các tệp train/test chính thức của Adult [2], lưu nguồn, checksum, kích thước, phân bố nhãn và quy tắc xử lý bản ghi trùng. Test được giữ riêng. Trên train, dùng **Stratified 5-fold CV**: bốn fold để fit, một fold validation, luân phiên; không cần thêm một validation holdout. Mọi mô hình dùng cùng fold trong mỗi seed. Chạy **3 seed: 42, 2026, 5175**; test cố định, seed thay đổi CV và thành phần ngẫu nhiên của thuật toán.
 
@@ -69,7 +73,7 @@ Ngân sách bằng nhau theo **số cấu hình/fold cho mỗi biến thể**, k
 
 **Ablation bắt buộc:** so sánh L1/L2/Elastic Net tại cùng `C=1` (Elastic Net dùng `l1_ratio=0.5`), giữ pipeline/split/solver nhất quán; tách khỏi bảng mô hình đã tuning. Đo hiệu năng và số hệ số có trị tuyệt đối lớn hơn `1e-6`.
 
-## 4. Kế hoạch analysis và discussion
+## 4. Kế hoạch phân tích và thảo luận
 
 Phân tích chênh lệch hiệu năng theo cặp cùng seed, lỗi false positive/false negative, hệ số và odds ratio có điều kiện, SHAP toàn cục/cục bộ, chi phí tính toán và giới hạn của giải thích. Báo cáo thời gian tuning, refit, suy luận và SHAP riêng. Với Logistic ghi số hệ số + intercept; với GBDT ghi số cây, nút, lá và số giá trị lá, không coi các đại lượng này tương đương trực tiếp với số tham số Logistic.
 
@@ -77,14 +81,14 @@ SHAP dự kiến dùng 100 mẫu background từ train và tối đa 500 mẫu t
 
 ## 5. Tiến độ, phân công và tài nguyên
 
-| Thời gian | Công việc và sản phẩm | Phụ trách dự kiến |
-| --- | --- | --- |
-| Tuần 1 | Chốt bài toán, paper, proposal 1–2 trang; nộp điểm kiểm tra | Cả nhóm; trưởng nhóm nộp |
-| Tuần 2–3 | Đọc paper, công thức, kiểm tra dữ liệu; baseline và báo cáo tiến độ cuối tuần 3 | Thành viên A: dữ liệu/baseline; B: lý thuyết |
-| Tuần 4–6 | Tuning ba seed, tái hiện, ablation, log và biểu đồ | A: thực nghiệm; B: SHAP; C: tái hiện/kiểm tra |
-| Tuần 7–8 | Analysis, hạn chế, báo cáo, slide/video, kiểm tra chạy lại | C: tổng hợp; cả nhóm phản biện |
+| Thời gian dự kiến | Công việc theo đề cương |
+| --- | --- |
+| Tuần 1 | Xác định bài toán, chọn bài báo tham khảo và nộp đề cương. |
+| Tuần 2–3 | Nghiên cứu phương pháp, kiểm tra dữ liệu, xây dựng mô hình cơ sở và báo cáo tiến độ. |
+| Tuần 4–6 | Tinh chỉnh mô hình với ba seed, tái hiện kết quả và khảo sát ảnh hưởng của dạng điều chuẩn. |
+| Tuần 7–8 | Phân tích kết quả, thảo luận các hạn chế, hoàn thiện báo cáo và chuẩn bị phần trình bày. |
 
-Tên A/B/C là vai trò dự kiến, cần thay bằng tên/MSSV và tỷ lệ đóng góp thực tế; nhóm hai người chia lại phần C. Tài nguyên dự kiến: CPU laptop/desktop, RAM mục tiêu 16 GB, không bắt buộc GPU; dùng Colab CPU nếu thiếu tài nguyên. Cấu hình máy thực tế và thời gian đo sẽ được lưu khi chạy.
+Nhóm dự kiến chạy trên CPU với 16 GB RAM và sử dụng Colab nếu cần thêm tài nguyên. Phần việc của từng thành viên được ghi trong Phụ lục B của [báo cáo cuối kỳ](reports/final_report.md).
 
 ## 6. Tái lập và sản phẩm
 
@@ -129,7 +133,11 @@ Workflow dùng task có dấu chấm, ví dụ `modeling.baseline`, và đườn
 
 **Nguồn mã:** toàn bộ mã trong `src/` và `experiments/` do nhóm tự viết; chỉ gọi API của thư viện `scikit-learn`, `shap`, `lime`, `interpret-core`. Shapley chính xác và Shapley sampling trong `experiments/reproduction/reproduce_shap.py` do nhóm tự cài đặt theo công thức của paper.
 
-Sản phẩm cuối theo mục 5 của đề: báo cáo PDF khoảng 8–12 trang chưa kể phụ lục, slide hoặc video, mã nguồn và README. **Khai báo AI:** OpenAI Codex hỗ trợ soạn proposal, khung phân tích, refactor phần dùng chung/diagnostics, runner tái hiện, kiểm tra và bản thảo report; Claude Code hỗ trợ viết mã thực nghiệm ban đầu. GitHub Copilot hỗ trợ workflow GitHub Actions và tổng hợp số liệu vào `docs/`. Nhóm phải kiểm tra tài liệu, xác thực kết quả, hiểu công thức/code và cập nhật khai báo theo sử dụng thực tế.
+Sản phẩm cuối theo mục 5 của đề: báo cáo PDF khoảng 8–12 trang chưa kể phụ lục, slide hoặc video, mã nguồn và README.
+
+### Công cụ AI đã sử dụng
+
+Khi xây dựng mã thực nghiệm, nhóm sử dụng Claude Code để hỗ trợ viết mã và GitHub Copilot khi cấu hình GitHub Actions, tổng hợp số liệu. Nhóm sử dụng OpenAI Codex trong quá trình lập đề cương, xây dựng khung phân tích, chỉnh sửa mã, chuẩn bị công cụ chạy lại và biên tập bản thảo. Nhóm kiểm tra các chỉ số bằng cách tính lại từ những tệp dự đoán đã lưu, đối chiếu kết quả giữa các mô hình và xác định phạm vi kết luận trong báo cáo.
 
 ## Tài liệu
 

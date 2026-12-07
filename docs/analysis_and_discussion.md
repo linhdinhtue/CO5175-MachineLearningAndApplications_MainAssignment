@@ -1,4 +1,4 @@
-# Analysis and discussion — Topic 1
+# Phân tích và thảo luận kết quả của chủ đề 1
 
 > Trạng thái (cập nhật 2026-11-19): đã có kết quả thực nghiệm đầy đủ cho baseline, tuning, ablation, SHAP, tái hiện paper (Figure 3–4) và 3 hướng bonus. Mọi số liệu ghi kèm tên artifact GitHub Actions làm nguồn. Phần phương pháp ở mục 1–2 là thiết kế viết trước khi chạy.
 
@@ -55,7 +55,7 @@ Nguồn: artifact `data_check-1`, `baseline-1` (GitHub Actions run 44458977361, 
 
 Refit khoảng 7.3 s, inference trên 16 281 mẫu khoảng 0.03 s. Confusion matrix test: TN 11 584, FP 851, FN 1 553, TP 2 293; recall lớp dương 0.596 thấp hơn đáng kể so với lớp âm.
 
-**Quan sát quan trọng:** std trên test bằng 0 (khoảng 1e-8) vì Logistic là bài toán lồi; seed chỉ đổi thứ tự duyệt của SAGA nên mọi seed hội tụ về cùng nghiệm. Biến thiên có ý nghĩa nằm ở giữa các fold CV (std ROC-AUC 0.003). Hệ quả: với mô hình tuned, std qua seed chủ yếu đến từ việc chọn siêu tham số khác nhau; cần nói rõ điều này khi diễn giải mean ± std.
+ROC-AUC trên tập kiểm tra của mô hình cơ sở dao động rất ít giữa ba seed (độ lệch chuẩn khoảng 10⁻⁸). Độ lệch chuẩn giữa các phần kiểm định chéo khoảng 0.003. Hai con số phản ánh hai nguồn biến thiên khác nhau. Khi tinh chỉnh mô hình, mỗi seed còn có thể dẫn đến một lựa chọn siêu tham số khác.
 
 ### 3.1. Bảng kết quả chính
 
@@ -83,9 +83,9 @@ Không có lần fit lỗi, không có convergence warning khi refit, không mô
 
 - GBDT hơn mọi biến thể Logistic một cách nhất quán trên cả 3 seed và 6 metric: ΔROC-AUC ≈ +0.024, ΔAP ≈ +0.067, ΔF1 ≈ +0.051, Δlog-loss ≈ −0.042. Confusion matrix test: GBDT giảm FN từ ~1 555 xuống 1 355 và FP từ ~849 xuống 712. Khoảng cách này lớn hơn nhiều so với std giữa các fold CV (≈ 0.002–0.003).
 - Ba biến thể Logistic gần như trùng nhau về hiệu năng (chênh ROC-AUC < 0.0003). CV ROC-AUC của L1 phẳng trong khoảng `C` ∈ [0.19, 100] (0.9048–0.9051), nên regularization ở mức vừa phải chủ yếu ảnh hưởng đến độ thưa, không đến hiệu năng.
-- L1 và Elastic Net loại 16–25 hệ số mà không mất hiệu năng. Số hệ số của L1 thay đổi giữa seed (65 vs 56) do `C` được chọn khác nhau — cần kiểm tra biến nào bị loại.
+- L1 và Elastic Net loại 16–25 hệ số mà không mất hiệu năng. Số hệ số của L1 thay đổi giữa seed (65 vs 56) do `C` được chọn khác nhau.
 - Độ biến thiên giữa seed trên test gần 0 vì các mô hình gần như tất định (Logistic lồi; GBDT không dùng `subsample`/`max_features`), seed chỉ đổi cách chia fold. Mean ± std qua seed vì vậy không phản ánh bất định lấy mẫu; dùng std giữa fold CV hoặc bootstrap test nếu cần khoảng tin cậy.
-- **Hạn chế cần báo cáo:** cấu hình GBDT tốt nhất nằm ở **góc lưới** (giá trị lớn nhất của cả 3 tham số), CV AUC còn tăng đơn điệu theo độ phức tạp. Do đó khoảng cách GBDT–Logistic có thể đang bị ước lượng thấp. Phân tích độ nhạy với lưới mở rộng (`tuning_gbdt_extended.json`) được thêm **sau khi đã xem kết quả test**, nên phải trình bày là phân tích bổ sung, không thay bảng chính.
+- **Giới hạn của lưới tìm kiếm:** cấu hình GBDT tốt nhất nằm ở **góc lưới** (giá trị lớn nhất của cả 3 tham số), CV AUC còn tăng đơn điệu theo độ phức tạp. Do đó khoảng cách GBDT–Logistic có thể đang bị ước lượng thấp. Phân tích độ nhạy với lưới mở rộng (`tuning_gbdt_extended.json`) được thêm **sau khi đã xem kết quả test**, nên nhóm trình bày kết quả này riêng trong phần phân tích bổ sung.
   - **Kết quả lưới mở rộng** (artifact `tuning_gbdt_extended-4`; `n_estimators` ∈ {200, 400}, `learning_rate` ∈ {0.1, 0.2}, `max_depth` ∈ {4, 5, 6}): cả 3 seed chọn `n_estimators`=400, `learning_rate`=0.1, `max_depth`=4; CV ROC-AUC 0.9293 (+0.0008 so với lưới chính). Test ROC-AUC 0.9273 ± 0.0000, AP 0.8255, F1 0.7070, log-loss 0.2768 — chỉ tăng ~0.0003 ROC-AUC trong khi refit chậm gấp đôi (18.9 s) và mô hình lớn gấp đôi (11 646 nút). Các hướng sâu hơn (`max_depth` 5–6) hoặc học nhanh hơn (`learning_rate` 0.2) đều làm CV giảm. Kết luận: khoảng cách GBDT–Logistic ở bảng chính **không bị ước lượng thấp đáng kể**.
 - Logistic “tốt nhất theo validation” (CV ROC-AUC trung bình 3 seed): Elastic Net 0.90534 > L1 0.90533 > L2 0.90530 — chênh lệch không đáng kể; Elastic Net (`C`=1, `l1_ratio`=0.8) được dùng làm đại diện Logistic cho phần SHAP.
 
@@ -113,11 +113,11 @@ Lưu confusion matrix, precision/recall từng lớp và ID quan sát. Với m�
 | 47 | 0 | 0.15 | 0.70 | **−2.24 / +0.92** |
 | 220 | 0 | 0.48 | 0.53 | −0.34 / − (không nằm trong top 4) |
 
-Dòng 14 và 47 cho thấy `capital-gain` là nguồn bất đồng chính: Logistic buộc ảnh hưởng đơn điệu tuyến tính theo giá trị chuẩn hóa, còn GBDT học được hiệu ứng ngưỡng (cùng là giá trị dương nhưng đóng góp có thể ngược dấu). Đây là bằng chứng minh họa cho giả thuyết phi tuyến, chưa phải chứng minh; cần bổ sung dependence plot của `capital-gain` để xác nhận.
+Dòng 14 và 47 cho thấy `capital-gain` là nguồn bất đồng chính: Logistic buộc ảnh hưởng đơn điệu tuyến tính theo giá trị chuẩn hóa, còn GBDT học được hiệu ứng ngưỡng (cùng là giá trị dương nhưng đóng góp có thể ngược dấu). Đây là bằng chứng minh họa cho giả thuyết phi tuyến, chưa phải chứng minh. Mục 7.2 trình bày đồ thị phụ thuộc của `capital-gain`.
 
 ## 4. Diễn giải hệ số và SHAP
 
-### 4.1. Bảng hệ số cần xuất
+### 4.1. Hệ số hồi quy và cách diễn giải
 
 Xuất tên biến sau encoding, đơn vị/nhóm tham chiếu, hệ số từng seed, odds ratio, tỷ lệ được chọn và tỷ lệ cùng dấu. Dùng ngưỡng \(|\beta|>10^{-6}\) để đếm hệ số hoạt động. Tách biến số và biến dummy khi so sánh độ lớn; không xem hệ số lớn nhất là đặc trưng quan trọng nhất một cách tự động. Hệ số có regularization không đi kèm suy luận p-value cổ điển nếu chưa có phương pháp phù hợp.
 
@@ -187,20 +187,11 @@ Ablation chính giữ `C=1`, cùng split/pipeline/solver, thay penalty L1/L2/Ela
 
 Nguồn: artifact `ablation-3` (`ablation_summary.csv`). Tại `C=1`, đổi penalty không làm thay đổi hiệu năng (chênh ROC-AUC ~2e-5) nhưng L1 loại 18/81 hệ số, Elastic Net loại 15/81; đổi lại, SAGA cần nhiều vòng lặp hơn (L1 ~440, EN ~288, L2 ~240) nên refit chậm hơn gấp ~2 lần.
 
-Thảo luận theo các khả năng, chưa khẳng định chúng đã xảy ra:
-
-- Nếu L1 giảm mạnh số hệ số mà hiệu năng gần tương đương: cân nhắc lợi ích của mô hình gọn, đồng thời kiểm tra biến được chọn có ổn định không.
-- Nếu GBDT cải thiện hiệu năng nhất quán: đối chiếu mức tăng với chi phí fit/SHAP và nhu cầu giải trình.
-- Nếu hiệu năng gần nhau nhưng GBDT đắt hơn: Logistic có thể phù hợp khi ưu tiên tính đơn giản; cần nêu tiêu chí ứng dụng thay vì kết luận chung cho mọi bài toán.
-- Nếu kết quả nhạy với seed: báo cáo độ không ổn định, kiểm tra hội tụ và phân bố folds trước khi diễn giải thứ hạng mô hình.
-
-Ghi số hệ số + intercept của Logistic; số cây/nút/lá và giá trị lá của GBDT, cùng kích thước model lưu trên đĩa. Không đặt các loại số đếm khác bản chất vào một cột “parameters” mà thiếu định nghĩa. Thời gian inference đo trên cùng số mẫu, cùng máy và chế độ luồng.
-
 ## 6. Tái hiện paper và đối chiếu
 
-Đề yêu cầu tái hiện kết quả chính của paper, ghi chênh lệch và giải thích. Kiểm tra local accuracy đơn lẻ chỉ xác nhận một thuộc tính, **chưa đáp ứng toàn bộ yêu cầu tái hiện kết quả chính**. Trước thực nghiệm phải hoàn thiện bảng dưới từ bản paper đã đọc; nếu phạm vi nguyên bản vượt tài nguyên, nêu rõ với giảng viên trong proposal.
+Nhóm đối chiếu Hình 3 và Hình 4 của bài báo SHAP với kết quả tái hiện. Phép kiểm tra tính cộng của các giá trị SHAP bổ sung cho phần so sánh thực nghiệm.
 
-| Nội dung đối chiếu | Trạng thái / bằng chứng cần có |
+| Nội dung đối chiếu | Kết quả đối chiếu |
 | --- | --- |
 | Hình/bảng/thí nghiệm chính trong paper | **Đã chốt** (đọc từ mã nguồn LaTeX arXiv 1705.07874v2): **Figure 3** (mục 5.1 *Computational Efficiency*) — so sánh Kernel SHAP (debiased lasso), Shapley sampling values và LIME; ước lượng attribution của một đặc trưng theo số lần gọi mô hình; 200 lần lặp mỗi cỡ mẫu, vẽ percentile 10–90. (A) cây quyết định dùng cả 10 đặc trưng; (B) cây quyết định chỉ dùng 3 trong 100 đặc trưng; mỗi trường hợp giải thích một input. Bổ sung **Figure 4** (mục 5.2): hai ví dụ đồ chơi có thể tính Shapley chính xác — sickness score (2 khi có cả sốt và ho, 5 khi chỉ có một, 0 khi không có) và chia tiền theo max (5, 4, 0 câu đúng → \$5). |
 | Dữ liệu, mô hình, cách tính attribution | Paper **không** nêu phân phối dữ liệu, độ sâu cây, background, input được giải thích hay đặc trưng được vẽ → nhóm phải tự chọn và ghi rõ là giả định. Attribution dùng giả định độc lập đặc trưng (Eq. 11 trong paper), tương ứng `interventional` trong thư viện. |
@@ -330,13 +321,13 @@ Bootstrap 30 lần trên train, giữ cố định siêu tham số (GBDT 200/0.1
 
 **Kết luận theo RQ:**
 
-- **RQ1:** GBDT tốt hơn mọi biến thể Logistic có ý nghĩa (ROC-AUC +0.024, KTC 95% [0.021, 0.026]; AP +0.067; log-loss −0.042). Lưới mở rộng chỉ thêm 0.0003.
-- **RQ2:** regularization gần như không ảnh hưởng hiệu năng trên Adult (ba biến thể chênh < 0.0003 ROC-AUC) nhưng quyết định độ thưa (L1/EN bỏ 16–25 hệ số, chủ yếu dummy hiếm); hệ số lớn ổn định, hệ số nhỏ không ổn định về dấu.
-- **RQ3:** hệ số Logistic và SHAP GBDT đồng thuận ở biến đầu và cuối bảng nhưng khác ở `age`, `sex`, `relationship`; dependence plot cho thấy khác biệt do phi tuyến (`age`, `capital-gain`, `hours-per-week`). Giải thích ổn định trước nhiễu dữ liệu nhưng phụ thuộc mạnh vào lớp mô hình.
-- **Bonus:** EBM GAM/GA2M đạt hiệu năng ngang GBDT mà vẫn diễn giải trực tiếp được → trên dữ liệu bảng cỡ Adult, "đánh đổi" chủ yếu là giữa mô hình **tuyến tính** và **phi tuyến**, không nhất thiết giữa **dễ hiểu** và **hộp đen**.
+- **RQ1.** GBDT đạt ROC-AUC trung bình cao hơn các biến thể hồi quy logistic. Riêng cặp GBDT và Elastic Net ở seed 42 có chênh lệch ROC-AUC +0.0236 với khoảng bootstrap 95% [0.0212, 0.0261].
+- **RQ2.** Khi giữ C=1, L1, Elastic Net và L2 lần lượt có 63, 66 và 81 hệ số hoạt động. Chênh lệch ROC-AUC lớn nhất giữa ba cấu hình chỉ khoảng 0.000026.
+- **RQ3.** Elastic Net và GBDT đều xếp tình trạng hôn nhân ở vị trí đầu trong 30 lần bootstrap. Thứ hạng của các biến khác và đóng góp cho từng quan sát có thể khác nhau giữa hai mô hình.
+- **RQ4.** EBM đạt ROC-AUC gần GBDT trên Adult. Kết quả phù hợp với giả thuyết rằng quan hệ phi tuyến một biến góp phần vào hiệu năng dự đoán. Khả năng hiểu của người dùng chưa được đo trong thí nghiệm này.
 
-## 8. Bằng chứng cần bàn giao và khai báo AI
+## 8. Dữ liệu kiểm chứng và khai báo sử dụng AI
 
 Các artifact trong `results/*-<run-number>/` đã có metric theo seed, dự đoán test, CV results, config, metadata máy, bảng hệ số, SHAP values/ID/background, ablation và figures. Chạy `python -m reports.build_evidence` để kiểm tra metric từ dự đoán và sinh bảng kèm hash. Kết quả tái hiện sau refactor lưu riêng ở `results/reproductions/`; xem `docs/refactor_validation.md`. Không gọi artifact kế thừa là kết quả tự chạy mới.
 
-OpenAI Codex hỗ trợ soạn tài liệu phân tích và thiết kế thảo luận này. Nhóm chịu trách nhiệm đọc paper, kiểm chứng phép đo, hiểu công thức/mã nguồn và ghi đúng đóng góp thực tế, theo mục 4.4 của đề.
+Nhóm dùng OpenAI Codex để xây dựng khung thảo luận và biên tập tài liệu phân tích. Phụ lục B của [báo cáo cuối kỳ](../reports/final_report.md) ghi đầy đủ các công cụ đã sử dụng trong dự án.

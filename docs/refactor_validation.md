@@ -1,16 +1,16 @@
-# Nhật ký refactor và kiểm chứng — 2026-11-25
+# Nhật ký tái cấu trúc mã nguồn và kiểm chứng — 2026-11-25
 
 Đường dẫn source/config trong tài liệu đã được cập nhật theo subfolder hiện tại; artifact lịch sử giữ nguyên. Đợt reorganise tiếp theo có kiểm chứng riêng tại [reorganisation.md](reorganisation.md).
 
 ## Phạm vi và nguồn công việc
 
-Giữ cấu trúc `src/`, `experiments/`, `configs/` của code Thủy đã làm và các artifact lịch sử. Không thay dataset/split/metric/ngưỡng/không gian tuning chính. Không tạo lịch sử commit thay cho đóng góp thực tế. Thay đổi do Codex hỗ trợ gồm:
+Nhóm tái cấu trúc mã nguồn trên cơ sở mã thực nghiệm ban đầu của Thủy. Đợt chỉnh sửa giữ nguyên dữ liệu, cách chia tập, chỉ số đánh giá, ngưỡng phân loại và phạm vi tìm kiếm siêu tham số. OpenAI Codex hỗ trợ các hạng mục sau.
 
 - Gom `transform` và factory SHAP explainer vào `src/explainability/shap_utils.py`, dùng lại cho explanation/stability/analysis.
 - Thêm `src/evaluation/validation.py`: bắt cảnh báo hội tụ trong worker của từng fold; GridSearchCV vẫn chọn và refit theo ROC-AUC. Giữ các cột CSV cũ và bổ sung diagnostics; kích thước pickle của pipeline có thể tăng nhẹ vì metadata audit.
 - Đặt rõ `sampling_budget` cho reproduction v1 (single_feature) và v2 (all_features); đọc được khóa `kernel_l1_reg` của config lịch sử.
 - Thêm runner có kế hoạch trước khi chạy, ID riêng, log/status từng bước; từ chối dùng lại run ID. Giữ CI manifest rỗng, không tự kích hoạt job cloud.
-- Thêm bảng evidence từ artifact cũ, hướng dẫn học, bản thảo report và sửa diễn giải EBM quá mạnh.
+- Thêm bảng evidence từ artifact cũ, bản thảo report và sửa diễn giải EBM quá mạnh.
 
 ## Các kiểm tra đã thực hiện
 
@@ -41,4 +41,3 @@ Source hashes trong run metadata phản ánh thời điểm chạy; sau đó có
 3. Nhóm đọc chéo report, kiểm tra nhận định với biểu đồ và paper; xác nhận proposal đã nộp và cập nhật % đóng góp thực tế.
 4. Dàn trang nguồn `reports/report.md` thành PDF 8–12 trang và kiểm tra hình/công thức; làm slide hoặc video. Bản thảo Markdown chưa phải bản nộp cuối.
 
-Hướng dẫn từng bước: [learning_guide.md](learning_guide.md). Mọi thành viên cần tự giải thích được các thay đổi, code và công thức theo mục 4.4.
