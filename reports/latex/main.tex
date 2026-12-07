@@ -11,8 +11,13 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
 \usepackage{hyperref}
 \usepackage{enumitem}
+
+\definecolor{bkdarkblue}{HTML}{032B91}
+\definecolor{bklightblue}{HTML}{1488DB}
 
 \hypersetup{
     colorlinks=true,
@@ -26,18 +31,74 @@
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
 
-\title{\textbf{Interpretable Regression \& Explainability trên dữ liệu Adult}}
-\author{
-    \textbf{Học phần:} Machine Learning and Applications (CO5175) --- Topic 1\\[0.4em]
-    Đinh Trương Tuệ Linh (2570441) \quad
-    Đinh Thị Thu Thủy (2570508) \quad
-    Hứa Phước Trường (2580869)
-}
-\date{Bản đọc chéo ngày 27/11/2026}
-
 \begin{document}
 \selectlanguage{vietnamese}
-\maketitle
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=1.6pt, color=bkdarkblue]
+        ($(current page.north west) + (1.4cm,-1.4cm)$)
+        rectangle
+        ($(current page.south east) + (-1.4cm,1.4cm)$);
+    \draw[line width=0.5pt, color=bkdarkblue]
+        ($(current page.north west) + (1.55cm,-1.55cm)$)
+        rectangle
+        ($(current page.south east) + (-1.55cm,1.55cm)$);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.3cm}
+{\fontsize{12}{15}\selectfont \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}}\\[0.25em]
+{\fontsize{13}{16}\selectfont \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}}\\[0.25em]
+{\fontsize{12}{15}\selectfont \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}}\\[1.6cm]
+
+% Vector logo BK TP.HCM
+\begin{tikzpicture}[scale=1.55]
+    \foreach \ang in {0, 120, 240} {
+        \begin{scope}[rotate=\ang]
+            % Left arm half (dark blue)
+            \fill[bkdarkblue] (0,1) -- ({-sqrt(3)/2},0.5) -- ({-sqrt(3)/2},1.5) -- (0,2) -- cycle;
+            % Right arm half (light blue)
+            \fill[bklightblue] (0,1) -- (0,2) -- ({sqrt(3)/2},1.5) -- ({sqrt(3)/2},0.5) -- cycle;
+        \end{scope}
+    }
+    % Central white hexagon
+    \fill[white]
+        (0,1) -- ({-sqrt(3)/2},0.5) -- ({-sqrt(3)/2},-0.5) --
+        (0,-1) -- ({sqrt(3)/2},-0.5) -- ({sqrt(3)/2},0.5) -- cycle;
+    \node[font=\sffamily\bfseries, text=bkdarkblue, scale=2.1] at (0, 0.16) {BK};
+    \node[font=\sffamily\bfseries, text=bklightblue, scale=0.88] at (0, -0.34) {TP.HCM};
+\end{tikzpicture}
+
+\vspace{1.4cm}
+{\fontsize{15}{19}\selectfont \textbf{HỌC MÁY VÀ ỨNG DỤNG (CO5175)}}\\[0.6em]
+{\fontsize{17}{21}\selectfont \textbf{BÁO CÁO BÀI TẬP LỚN}}\\[1.2cm]
+
+{\fontsize{15}{21}\selectfont \textbf{\color{bkdarkblue} ĐÁNH GIÁ INTERPRETABLE \& EXPLAINABILITY}}\\
+{\fontsize{15}{21}\selectfont \textbf{\color{bkdarkblue} CỦA MÔ HÌNH DỄ DIỄN GIẢI \& MÔ HÌNH HỘP ĐEN}}\\[1.6cm]
+
+\begin{tabular}{>{\bfseries}l l}
+Chủ đề: & Topic 1: Interpretable Regression \& Explainability \\[0.5em]
+Giảng viên hướng dẫn: & PGS. TS. Lê Hồng Trang \\[0.5em]
+Học viên thực hiện: & Đinh Trương Tuệ Linh -- MSSV: 2570441 \\
+                    & Đinh Thị Thu Thủy -- MSSV: 2570508 \\
+                    & Hứa Phước Trường -- MSSV: 2580869 \\[0.5em]
+Thông tin liên hệ: & \texttt{linh.dinhtruongtue@hcmut.edu.vn} \\
+                   & \texttt{thuy.dinhthithu273@hcmut.edu.vn} \\
+                   & \texttt{truong.huaphuoc@hcmut.edu.vn} \\
+\end{tabular}
+
+\vfill
+{\fontsize{12}{15}\selectfont \textbf{THÀNH PHỐ HỒ CHÍ MINH, THÁNG 12/2026}}
+\vspace*{0.3cm}
+\end{titlepage}
+
+\setcounter{page}{1}
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
 
 \begin{quote}
 \small\itshape
