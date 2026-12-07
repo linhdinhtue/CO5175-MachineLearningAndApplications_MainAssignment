@@ -100,22 +100,14 @@ Thông tin liên hệ: & \texttt{linh.dinhtruongtue@hcmut.edu.vn} \\
 \listoftables
 \newpage
 
-\begin{quote}
-\small\itshape
-Bản thảo nguồn để nhóm học, đọc chéo và biên soạn báo cáo PDF 8--12 trang theo mục 5.1. Số liệu dưới đây thuộc artifact thực nghiệm của Thủy đã được merge về repository. Kiểm tra tính lại metric từ dự đoán không được xem là huấn luyện lại. Nhật ký chạy mới phải được trích riêng. Chưa xác nhận ngày nộp proposal, tỷ lệ đóng góp và hình thức trình bày; không điền giả các thông tin này.
-\end{quote}
+\section{Mở đầu}
 
-\begin{abstract}
-Nghiên cứu so sánh Logistic Regression với L1, L2, Elastic Net và GBDT trên Adult, kết hợp hệ số mô hình với giải thích SHAP. Các mô hình chính dùng 5-fold cross-validation, 12 cấu hình cho mỗi biến thể và ba random seed. Trong artifact của nhóm, GBDT đạt test ROC-AUC khoảng 0.9270 so với khoảng 0.9033--0.9035 của Logistic. Regularization thay đổi độ thưa rõ hơn hiệu năng. EBM được khảo sát bổ sung như một mô hình cộng tính phi tuyến; kết quả gần GBDT về mặt số học nhưng chưa chứng minh tương đương thống kê hoặc tính dễ hiểu đối với người dùng. Thí nghiệm SHAP trên bài toán nhỏ và cây tổng hợp minh họa local accuracy và hiệu quả mẫu dưới các giả định được công bố. Kết luận giới hạn trong dataset và protocol đã đo.
-\end{abstract}
+\subsection{Bài toán và động cơ trong bối cảnh xAI}
+Trong các bài toán ra quyết định có tác động đến con người như dự đoán thu nhập (\texttt{>50K}) trên tập dữ liệu nhân khẩu học, việc đạt độ chính xác cao là chưa đủ nếu hệ thống vận hành như một ``hộp đen'' (\textit{black box}) không thể kiểm chứng. Lĩnh vực Trí tuệ nhân tạo có thể giải thích (\textit{Explainable AI -- xAI}) đặt trọng tâm vào việc làm rõ cơ chế suy luận của mô hình: những đặc trưng nào thực sự chi phối dự đoán, mức độ đóng góp cụ thể cho từng cá nhân là bao nhiêu, và liệu lời giải thích có giữ được tính nhất quán khi dữ liệu hoặc phương pháp thay đổi hay không.
 
-\paragraph{Phân biệt artifact gốc và nhật ký chạy lại.}
-Bản thảo trước ghi nhận lần chạy \texttt{section4-baseline-20261126}. Trong lượt đọc chéo này, thư mục tồn tại nhưng quyền truy cập không cho phép đọc lại \texttt{baseline/test\_metrics.csv}; vì vậy không dùng các số liệu chạy lại đó làm bằng chứng vừa được xác minh. Các kết quả chính bên dưới thuộc artifact đã lưu của nhóm. Sáu metric từ 21 tệp dự đoán tuning đã được tính lại thành công ở lượt đọc chéo này, với sai số cho phép \texttt{1e-10}; kết quả kiểm chứng nằm trong \texttt{reports/evidence\_review.md}. Đây là kiểm tra dự đoán có sẵn, không phải huấn luyện lại.
+Từ góc độ xAI, nghiên cứu này khảo sát trực tiếp sự đánh đổi giữa \textbf{tính diễn giải nội tại} (\textit{intrinsic interpretability}) và \textbf{khả năng giải thích hậu nghiệm} (\textit{post-hoc explainability}). Một mặt, \textbf{Logistic Regression} kết hợp regularization (L1, L2, Elastic Net) đại diện cho nhóm mô hình ``hộp kính'' (\textit{glass-box}): người dùng có thể đọc trực tiếp hàm quyết định tuyến tính thông qua hệ số, \textit{odds ratio} và độ thưa của tham số. Mặt khác, \textbf{Gradient Boosted Decision Trees (GBDT)} đại diện cho nhóm mô hình hộp đen có năng lực biểu diễn phi tuyến mạnh nhưng cấu trúc hàng trăm cây quyết định vượt quá khả năng theo dõi trực tiếp của con người, đòi hỏi các kỹ thuật giải thích hậu nghiệm như \textbf{SHAP} (\textit{SHapley Additive exPlanations}). Bên cạnh đó, \textbf{Explainable Boosting Machine (EBM)} được khảo sát như một hướng tiếp cận cộng tính phi tuyến nhằm quan sát xem liệu có thể thu hẹp khoảng cách hiệu năng mà vẫn duy trì cấu trúc đọc được theo từng thành phần hay không.
 
-\section{Introduction}
-
-\subsection{Bài toán và động cơ}
-Dữ liệu Adult được dùng để dự đoán nhãn thu nhập \texttt{>50K} từ các đặc trưng nhân khẩu học và công việc. Đây là phân loại nhị phân, phù hợp với Logistic Regression được nêu trong Topic 1. Mục tiêu học thuật không chỉ là tối đa hóa accuracy: nhóm cần hiểu mô hình sử dụng đặc trưng nào, vì sao các mô hình khác nhau và khi nào lời giải thích có thể thiếu ổn định. Dataset không được coi là bằng chứng cho khả năng triển khai quyết định đối với con người ngoài thực tế.
+Mục tiêu cốt lõi của báo cáo không phải chứng minh mô hình nào ``thắng'' về độ chính xác, mà là phân tích toàn diện sự đánh đổi hiệu năng -- khả năng giải thích, kiểm chứng tính chất cộng tính (\textit{local accuracy}) và hiệu quả mẫu của SHAP theo bài báo nền tảng của Lundberg \& Lee (2017) \cite{lundberg2017}, đồng thời đánh giá độ ổn định của giải thích qua bootstrap và các chênh lệch theo nhóm nhân khẩu học.
 
 \subsection{Các hướng tiếp cận và câu hỏi nghiên cứu}
 
