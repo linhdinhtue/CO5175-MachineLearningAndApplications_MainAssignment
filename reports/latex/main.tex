@@ -93,6 +93,43 @@ Biến số & Mean & Std & Min & Median & Q3 (75\%) & Max\\\midrule
 \end{tabular}\end{table}
 \source{results/data_check-1/train_describe.csv}
 
+\begin{table}[H]\centering\footnotesize\caption{Phân bố các biến phân loại trên tập huấn luyện ($N=32.561$).}
+\begin{tabularx}{\linewidth}{@{}lrrY@{}}\toprule
+Biến phân loại & Nhóm & Thiếu (\texttt{?}) & Các nhóm chính (số lượng; tỷ lệ trên $N$)\\\midrule
+\texttt{workclass} & 8 & 1,836 (5,64\%) & \texttt{Private} (22,696; 69,70\%), \texttt{Self-emp-not-inc} (2,541; 7,80\%), \texttt{Local-gov} (2,093; 6,43\%)\\
+\texttt{education} (bỏ) & 16 & 0 & \texttt{HS-grad} (10,501; 32,25\%), \texttt{Some-college} (7,291; 22,39\%), \texttt{Bachelors} (5,355; 16,45\%)\\
+\texttt{marital-status} & 7 & 0 & \texttt{Married-civ-spouse} (14,976; 45,99\%), \texttt{Never-married} (10,683; 32,81\%), \texttt{Divorced} (4,443; 13,65\%)\\
+\texttt{occupation} & 14 & 1,843 (5,66\%) & \texttt{Prof-specialty} (4,140; 12,71\%), \texttt{Craft-repair} (4,099; 12,59\%), \texttt{Exec-managerial} (4,066; 12,49\%)\\
+\texttt{relationship} & 6 & 0 & \texttt{Husband} (13,193; 40,52\%), \texttt{Not-in-family} (8,305; 25,51\%), \texttt{Own-child} (5,068; 15,56\%)\\
+\texttt{race} & 5 & 0 & \texttt{White} (27,816; 85,43\%), \texttt{Black} (3,124; 9,59\%), \texttt{Asian-Pac-Islander} (1,039; 3,19\%)\\
+\texttt{sex} & 2 & 0 & \texttt{Male} (21,790; 66,92\%), \texttt{Female} (10,771; 33,08\%)\\
+\texttt{native-country} & 41 & 583 (1,79\%) & \texttt{United-States} (29,170; 89,59\%), \texttt{Mexico} (643; 1,97\%), \texttt{Philippines} (198; 0,61\%)\\\bottomrule
+\end{tabularx}\end{table}
+\source{results/data_check-1/counts\_*.csv}
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_group_rates.png}
+\captionof{figure}{Tỷ lệ thu nhập $>50\text{K}$ chung và theo giới tính (\texttt{sex}), chủng tộc (\texttt{race}).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_age_distribution.png}
+\captionof{figure}{Phân bố độ tuổi (\texttt{age}) theo hai nhóm thu nhập trên tập huấn luyện.}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_education_rate.png}
+\captionof{figure}{Tỷ lệ thu nhập $>50\text{K}$ theo số năm học (\texttt{education-num}, $r=0{,}335$).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_missing_zeros.png}
+\captionof{figure}{Tỷ lệ giá trị khuyết thiếu (\texttt{?}) và giá trị bằng 0 trên tập huấn luyện.}
+\end{minipage}
+\end{figure}
+\source{results/eda\_tables/eda\_*.png; experiments/data/eda\_tables.py}
+
 \finding{Phân tích dữ liệu cho thấy ba đặc điểm chi phối thiết kế: (1) lệch lớp vừa phải ($\approx 24\%$ dương) nên cần Stratified CV và ROC-AUC/AP/F1; (2) biến số lệch phải mạnh (\texttt{capital-gain}/\texttt{loss}) đòi hỏi chuẩn hóa cho Logistic và gợi ý khả năng các phương pháp phi tuyến sẽ cho kết quả tốt hơn (GBDT/EBM); (3) chênh lệch quy mô nhóm (\texttt{sex}: 66,92\% Male; \texttt{race}: 85,43\% White).}
 
 \subsection{Tiền xử lý, baseline và chống rò rỉ}
