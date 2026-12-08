@@ -462,4 +462,281 @@ AI và đóng góp & Phụ lục B & Cần nhóm xác nhận phần việc và t
 
 Bản Markdown này chưa được dàn trang/kiểm tra thành PDF 8--12 trang. Trước khi nộp cần chốt đóng góp, xác nhận các mốc proposal/baseline bằng hồ sơ thật, kiểm tra nguồn code và chuẩn bị slide hoặc video. Không điền giả thông tin còn thiếu.
 
+% Compile with XeLaTeX twice or Tectonic; content adapted from final_report.md.
+\documentclass[11pt,a4paper]{article}
+\usepackage{hcmut-ml}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}\centering
+{\sffamily\color{bkdark}\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\[0.3em]
+\textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\[0.3em]
+\textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}\par}
+{\small\color{muted}Vietnam National University -- Ho Chi Minh City\\Ho Chi Minh City University of Technology\par}
+\vspace{0.8cm}\includegraphics[height=3cm]{hcmut-logo.png}\par
+\vspace{0.7cm}{\sffamily\large\bfseries MACHINE LEARNING AND APPLICATIONS\\CO5175 -- HỌC KỲ 261\par}
+\vspace{0.6cm}{\color{bklight}\rule{0.9\linewidth}{1.2pt}}\par
+\vspace{0.4cm}{\sffamily\small\bfseries\color{bklight}BÁO CÁO BÀI TẬP LỚN -- TOPIC 1\par}
+\vspace{0.4cm}{\sffamily\fontsize{25}{30}\selectfont\bfseries\color{bkdark}Interpretable Regression\\\& Explainability\par}
+\vspace{0.3cm}{\large\itshape Phân tích đánh đổi hiệu năng và khả năng diễn giải\\trên dữ liệu Adult\par}
+\vspace{0.5cm}{\color{bklight}\rule{0.9\linewidth}{1.2pt}}\par
+\vspace{0.6cm}\begin{tabular}{ll}\textbf{Thành viên} & \textbf{Mã số học viên}\\\midrule
+Đinh Trương Tuệ Linh (trưởng nhóm) & 2570441\\
+Đinh Thị Thu Thủy & 2570508\\Hứa Phước Trường & 2580869\\\bottomrule\end{tabular}
+\vspace{0.6cm}\par{\small Mã nhóm: Nhóm 8\par}
+\vfill{\small\color{muted}Thành phố Hồ Chí Minh, tháng 11 năm 2026}
+\end{titlepage}\setcounter{page}{1}\hypersetup{pageanchor=true}
+
+\section{Giới thiệu và câu hỏi thực nghiệm}
+\subsection{Tóm tắt}
+Báo cáo trình bày quá trình thực nghiệm lại và đối chiếu kết quả của Nhóm 8 theo Topic 1. Nhóm sử dụng các phương pháp đã có để so sánh mô hình trên Adult và tái hiện có điều chỉnh một phần thí nghiệm trong bài báo SHAP; mục tiêu là kiểm tra kết quả, giải thích chênh lệch và hiểu giới hạn của từng phương pháp.
+
+Trên bộ dữ liệu Adult, nhóm so sánh ba biến thể hồi quy logistic (điều chuẩn L1, L2 và Elastic Net) với mô hình cây tăng cường theo gradient (GBDT). Nhóm diễn giải dự đoán qua hệ số hồi quy và giá trị SHAP. Với mỗi mô hình chính, nhóm đánh giá 12 cấu hình bằng kiểm định chéo 5 phần và lặp lại với ba giá trị khởi tạo ngẫu nhiên (seed). Trên tập kiểm tra, GBDT đạt ROC-AUC khoảng 0.9270, còn các biến thể hồi quy logistic đạt khoảng 0.9033–0.9035. Việc đổi dạng điều chuẩn ảnh hưởng rõ nhất đến số hệ số khác 0. EBM được khảo sát bổ sung như một mô hình cộng tính phi tuyến; kết quả gần GBDT về mặt số học nhưng chưa chứng minh tương đương thống kê hoặc tính dễ hiểu đối với người dùng. Thí nghiệm SHAP trên bài toán nhỏ và cây tổng hợp minh họa local accuracy và hiệu quả mẫu dưới các giả định được công bố. Các kết luận áp dụng cho bộ dữ liệu và quy trình thực nghiệm của nhóm.
+
+Nhóm đối chiếu các chỉ số trong báo cáo với kết quả tính từ các tệp dự đoán đã lưu. Các lần chạy lại được ghi riêng để so sánh với kết quả ban đầu.
+
+\subsection{Bài toán và động cơ}
+Nhóm thực hiện bài toán phân loại nhị phân trên Adult: dự đoán thu nhập năm vượt 50K từ các đặc trưng nhân khẩu học và công việc \cite{adult}. Bài toán phù hợp với hướng Logistic Regression của Topic 1 và cho phép khảo sát cả hiệu năng dự đoán lẫn ý nghĩa hệ số. Nhóm chọn Adult vì bộ dữ liệu có cách chia huấn luyện/kiểm tra công khai, gồm cả biến số lẫn biến phân loại và cho phép xem xét chênh lệch kết quả giữa các nhóm quan sát. Qua các thí nghiệm, nhóm kiểm tra lại hiệu năng và cách giải thích dự đoán trong phạm vi dữ liệu Adult.
+\begin{table}[H]\centering\small\caption{Câu hỏi thực nghiệm và thí nghiệm đối chiếu.}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule & Câu hỏi & Bằng chứng\\\midrule
+RQ1 & GBDT cải thiện hiệu năng so với Logistic bao nhiêu? & CV ba seed; paired bootstrap test.\\
+RQ2 & Penalty ảnh hưởng hiệu năng và độ thưa thế nào? & Ablation tại C=1; số hệ số active.\\
+RQ3 & Hệ số/SHAP khác nhau và ổn định đến đâu? & Global/local SHAP; bootstrap train.\\
+RQ4 & EBM và metric nhóm bổ sung gì cho đánh đổi? & GAM/GA2M; dependence; sex/race.\\\bottomrule\end{tabularx}\end{table}
+\subsection{Các hướng tiếp cận}
+Hồi quy logistic cho phép nhóm kiểm tra từng hệ số và tỷ số odds, nhưng giả định quan hệ tuyến tính trên thang log-odds. GBDT biểu diễn được ngưỡng, quan hệ phi tuyến và tương tác giữa các biến. Do khó đọc trực tiếp toàn bộ tập hợp cây, nhóm dùng SHAP để giải thích dự đoán sau huấn luyện \cite{shap}. EBM cung cấp các hàm thành phần có thể xem riêng \cite{ebm}, nhưng người đọc vẫn phải kiểm tra nhiều khoảng giá trị và tương tác. Độ thưa và số hàm thành phần chỉ mô tả cấu trúc mô hình, chưa đo đầy đủ mức độ dễ hiểu.
+\finding{Nhóm tổ chức thực nghiệm theo hai phần: so sánh mô hình và lời giải thích trên Adult; tái hiện các thí nghiệm được chọn từ paper SHAP để kiểm tra phương pháp ước lượng attribution. Bốn câu hỏi trên giúp nhóm làm rõ sự đánh đổi giữa hiệu năng dự đoán và khả năng diễn giải.}
+
+\section{Phương pháp và công thức cốt lõi}
+\subsection{Logistic Regression có regularization}
+Với $z$ là đặc trưng sau tiền xử lý, $F(z)=b+z^T\beta$ và $p=\sigma(F)=1/(1+e^{-F})$. Hàm mục tiêu có dạng:
+\begin{equation}
+\min_{b,\beta}\;\frac1n\sum_{i=1}^{n}\ell(y_i,p_i)+\lambda\left[\alpha\|\beta\|_1+\frac{1-\alpha}{2}\|\beta\|_2^2\right].
+\end{equation}
+Ở đây $\ell=-y\log p-(1-y)\log(1-p)$. L1 dùng $\alpha=1$, L2 dùng $\alpha=0$, Elastic Net dùng $0<\alpha<1$. SAGA tối ưu bằng cập nhật gradient giảm phương sai và bước proximal cho L1; intercept không bị phạt. Với loss trung bình không trọng số như trên, quy ước scikit-learn tương ứng $\lambda=1/(nC)$; C nhỏ tăng mức regularization \cite{sklearn}.
+
+Giữ các đầu vào khác cố định, tăng $z_j$ một đơn vị nhân odds với $e^{\beta_j}$. Với biến số đã chuẩn hóa, đây là một độ lệch chuẩn của tập huấn luyện, không phải một đơn vị gốc. Với one-hot, hệ số được đọc so với nhóm phân loại tham chiếu. Odds ratio không phải mức tăng xác suất và không xác lập quan hệ nhân quả.
+\subsection{GBDT và EBM}
+GBDT bổ sung cây theo hướng giảm loss:
+\begin{equation}F_T(x)=F_0+\eta\sum_{t=1}^{T}h_t(x),\qquad p=\sigma(F_T(x)).\end{equation}
+EBM GAM dùng $F(x)=b+\sum_j f_j(x_j)$; GA2M thêm một tập term cặp $\sum_{(j,k)\in\mathcal I}f_{jk}(x_j,x_k)$. Nhóm khảo sát EBM không có tương tác và EBM có 10 hàm tương tác cặp. Mỗi biến thể chỉ dùng một cấu hình cố định, khác với ngân sách tinh chỉnh 12 cấu hình của từng mô hình chính.
+\subsection{SHAP và đơn vị giải thích}
+Với $N$ gồm $M$ đặc trưng, $v_x(S)$ là đầu ra kỳ vọng khi giữ các biến trong $S$ theo mẫu $x$ và thay phần còn lại theo dữ liệu nền (background) đã chọn. SHAP phân bổ đóng góp bằng cách xét các tập con đặc trưng (coalition):
+\begin{equation}\phi_j(x)=\sum_{S\subseteq N\setminus\{j\}}\frac{|S|!(M-|S|-1)!}{M!}\,[v_x(S\cup\{j\})-v_x(S)].\end{equation}
+\begin{equation}F(x)=\phi_0+\sum_j\phi_j(x),\qquad I_g=\frac1{n_e}\sum_{i=1}^{n_e}\left|\sum_{j\in g}\phi_j(x_i)\right|.\end{equation}
+Nhóm dùng TreeExplainer interventional/raw cho GBDT và LinearExplainer cho Logistic, trên thang log-odds. $I_g$ cộng các cột one-hot thuộc biến gốc $g$ trước khi lấy trị tuyệt đối, rồi lấy trung bình trên $n_e=500$ mẫu. Với Logistic, $\phi_j=\beta_j(z_j-\bar z_{j,bg})$: hệ số dương vẫn có thể cho SHAP âm. Nhóm chỉ áp dụng sigmoid sau khi cộng giá trị nền và tất cả đóng góp; một giá trị SHAP riêng lẻ không phải mức thay đổi xác suất. Phép gom theo biến gốc giúp trình bày kết quả, không phải tính lại Shapley cho một trò chơi mới với mỗi biến gốc là một người chơi. Tính cộng tính (local accuracy) chỉ kiểm tra sự khớp đầu ra, không xác nhận dự đoán đúng hoặc giải thích nhân quả.
+
+\textbf{Đặc trưng vắng mặt (missingness).} Trong cách biểu diễn của Lundberg và Lee \cite[mục 3]{shap}, mỗi đặc trưng có một chỉ báo cho biết nó có mặt trong quan sát đang được giải thích hay không. Nếu đặc trưng $j$ được biểu diễn là vắng mặt ($x'_j=0$), phần đóng góp được gán cho nó bằng 0 ($\phi_j=0$). Trên dữ liệu Adult, dấu \texttt{?} ở cột \texttt{occupation} mang nghĩa thiếu thông tin trong hồ sơ gốc. Quy trình tiền xử lý của nhóm điền nghề phổ biến nhất trong tập huấn luyện rồi mới mã hóa và tính SHAP. Vì vậy, lời giải thích phản ánh giá trị nghề nghiệp sau khi điền; một hồ sơ thiếu nghề trong dữ liệu gốc vẫn có thể nhận đóng góp SHAP khác 0 cho biến này.
+
+\textbf{Tính nhất quán (consistency).} Với cùng một quan sát, dữ liệu nền và cách biểu diễn đặc trưng, xét mức thay đổi đầu ra khi thêm biến $j$ vào một tập biến $S$: $\Delta_j(S)=v_x(S\cup\{j\})-v_x(S)$. Nếu chuyển sang mô hình mới mà $\Delta_j(S)$ tăng hoặc giữ nguyên với \textbf{mọi} tập $S$ chưa chứa $j$, thì giá trị SHAP có dấu của biến đó cũng tăng hoặc giữ nguyên. Điều này xuất phát từ công thức trên: $\phi_j$ là trung bình có trọng số dương của các mức thay đổi ấy \cite[mục 3]{shap}. Trong hồ sơ số 47 ở phần phân tích dự đoán cá nhân, đóng góp của \texttt{capital-gain} khác dấu giữa hồi quy logistic và GBDT. Hai giá trị đó cho biết hai mô hình giải thích dự đoán khác nhau. Để kiểm tra trực tiếp tính nhất quán ở hồ sơ này, cần đối chiếu đóng góp biên trên từng tập $S$. Thí nghiệm của nhóm kiểm tra tính cộng ở từng dự đoán và độ ổn định của thứ hạng qua bootstrap; hai phép kiểm tra này trả lời những câu hỏi riêng.
+
+\section{Thiết lập thực nghiệm và khả năng tái lập}
+\subsection{Dữ liệu, baseline và chống rò rỉ}
+Nhóm sử dụng cách chia dữ liệu chính thức của Adult \cite{adult}. Tập huấn luyện có 32.561 hồ sơ, trong đó 7.841 người có thu nhập trên 50.000 USD/năm (24,08\%). Tập kiểm tra có 16.281 hồ sơ, trong đó 3.846 người thuộc nhóm thu nhập này. Trên tập huấn luyện, chỉ cần dự đoán mọi người đều có thu nhập từ 50.000 USD trở xuống thì độ chính xác đã đạt 75,92\%, dù bỏ sót toàn bộ người có thu nhập cao. Vì vậy, nhóm xem xét thêm F1 của lớp thu nhập cao và độ chính xác cân bằng khi đánh giá mô hình.
+
+Phân tích khám phá dữ liệu được thực hiện trên tập huấn luyện trước khi điền giá trị thiếu. Có 2.399 hồ sơ thiếu ít nhất một thông tin. Nghề nghiệp (\texttt{occupation}) và loại hình làm việc (\texttt{workclass}) có tỷ lệ thiếu cao nhất, lần lượt là 5,66\% và 5,64\%; quốc gia xuất xứ (\texttt{native-country}) thiếu ở 1,79\% số hồ sơ. Các nhóm phân loại cũng có quy mô rất khác nhau: riêng khu vực tư nhân chiếm 69,70\% toàn bộ hồ sơ, nên khi so sánh các loại hình làm việc, nhóm cần xét cả số quan sát của từng loại.
+
+Trong các biến số, 91,67\% hồ sơ có lãi vốn bằng 0 và 95,33\% có lỗ vốn bằng 0. Giá trị trung bình của hai biến này vì thế chủ yếu phản ánh một nhóm nhỏ có phát sinh lãi hoặc lỗ. Trong sáu biến số ban đầu, trình độ học vấn (\texttt{education-num}) có tương quan Pearson dương cao nhất với nhãn thu nhập cao ($r=0{,}335$). Hệ số này mô tả mối liên hệ khi xét riêng trình độ học vấn, trước khi tính đến tuổi, nghề nghiệp hay số giờ làm việc.
+
+Khi xây dựng mô hình, nhóm bỏ trọng số khảo sát (\texttt{fnlwgt}) và cột học vấn dạng phân loại (\texttt{education}), giữ lại \texttt{education-num}. Quy trình tiền xử lý điền giá trị thiếu bằng trung vị đối với biến số và bằng giá trị phổ biến nhất đối với biến phân loại, sau đó mã hóa các nhóm bằng one-hot. Riêng hồi quy logistic có thêm bước chuẩn hóa biến số. Trong kiểm định chéo, mỗi bước tiền xử lý chỉ học từ phần dữ liệu dùng để huấn luyện của lượt đó. Nhóm giữ lại các bản ghi trùng (24 ở tập huấn luyện, 5 ở tập kiểm tra); nếu các bản ghi giống nhau nằm ở hai phần khác nhau của kiểm định chéo, điểm đánh giá có thể lạc quan hơn thực tế.
+
+Nhóm chọn siêu tham số bằng kiểm định chéo phân tầng 5 phần trên tập huấn luyện. Trong mỗi lượt, một phần dành cho đánh giá và bốn phần còn lại dùng để huấn luyện. Các mô hình dùng chung ba seed 42, 2026 và 5175. Sau khi chọn cấu hình, nhóm huấn luyện lại trên toàn bộ tập huấn luyện rồi đánh giá trên tập kiểm tra độc lập. Các chỉ số dựa trên nhãn dự đoán dùng ngưỡng xác suất 0.5. Các phân tích mở rộng có tính thăm dò vì nhóm thiết kế chúng sau khi xem kết quả trên tập kiểm tra.
+
+Sau khi bỏ hai cột, dữ liệu còn 12 biến gốc. Hồi quy logistic bỏ một mức tham chiếu ở mỗi biến phân loại và có 81 hệ số sau mã hóa; GBDT giữ đủ các mức và không chuẩn hóa biến số. EBM nhận các biến gốc và xử lý chúng trong mô hình.
+
+Nhóm dùng hồi quy logistic L2 với $C=1$ làm mô hình cơ sở để kiểm tra quy trình dữ liệu trước khi tinh chỉnh. ROC-AUC trung bình trên tập kiểm tra đạt khoảng 0.903339.
+\begin{table}[H]\centering\small\caption{Không gian tìm kiếm của các mô hình chính.}
+\begin{tabularx}{\linewidth}{@{}lYc@{}}\toprule Mô hình & Không gian siêu tham số & Số cấu hình\\\midrule
+L1/L2 & 12 C log-spaced từ $10^{-3}$ đến $10^2$ & 12 mỗi loại\\
+Elastic Net & C: 0.01, 0.1, 1, 10; $\alpha$: 0.2, 0.5, 0.8 & 12\\
+GBDT & Cây: 100, 200; learning rate: 0.03, 0.1; độ sâu: 2, 3, 4 & 12\\\bottomrule\end{tabularx}\end{table}
+Nhóm dùng GridSearchCV để chọn cấu hình có ROC-AUC trung bình cao nhất qua các phần kiểm định, rồi huấn luyện lại trên toàn bộ tập huấn luyện. Các phần kiểm định đóng vai trò validation, không dùng tập test để chọn cấu hình. Mỗi mô hình chính có $12\times5+1=61$ lần huấn luyện cho mỗi seed. Ngân sách bằng nhau theo số cấu hình, không theo thời gian; tổng ngân sách của ba biến thể logistic lớn hơn của một mô hình GBDT.
+\subsection{Môi trường, thời gian và độ phức tạp}
+Nhóm lưu cấu hình môi trường cùng từng lần chạy: Linux runner, 4 CPU, RAM 15.61 GB, Python 3.10.22, scikit-learn 1.7.2 và SHAP 0.49.1. Nhật ký không lưu tên mẫu CPU cụ thể; đây là giới hạn của thông tin tái lập phần cứng.
+\begin{table}[H]\centering\footnotesize\caption{Thời gian trung bình ba seed (giây); cấu trúc tại seed 42.}
+\begin{tabularx}{\linewidth}{@{}lrrY@{}}\toprule Mô hình & CV/tuning & Refit & Cấu trúc\\\midrule
+L1 & 304.3 & 8.0 & 81 hệ số (65 hoạt động) + 1 hệ số chặn \\
+L2 & 449.0 & 5.2 & 81 hệ số (81 hoạt động) + 1 hệ số chặn \\
+Elastic Net & 239.2 & 9.3 & 81 hệ số (64 hoạt động) + 1 hệ số chặn \\
+GBDT & 146.3 & 10.0 & 200 cây; 5938 nút; 3069 lá \\
+EBM GAM* & 271.2 & 122.3 & 12 term; 449 điểm term \\
+EBM GA2M* & 301.8 & 134.7 & 22 term; 7574 điểm term \\
+\bottomrule\end{tabularx}\end{table}
+\source{results/tuning_*/test_metrics.csv; env.json}
+Nhóm báo cáo độ phức tạp theo biểu diễn của từng mô hình: hệ số, nút cây hoặc giá trị term. Các đại lượng này không có cùng đơn vị. Thời gian phụ thuộc song song hóa và runner; cột CV của EBM vẫn bao gồm đánh giá một ứng viên. Dấu * chỉ các mô hình khảo sát bổ sung. Phiên bản code mới ghi cảnh báo hội tụ từng fold; các lần chạy gốc chưa có đầy đủ thông tin này.
+
+\section{Hiệu năng chính và ablation}
+\subsection{RQ1: lợi ích dự đoán của GBDT}
+\begin{table}[H]\centering\small\caption{Hiệu năng trên tập kiểm tra: trung bình $\pm$ độ lệch chuẩn mẫu qua ba seed.}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule Mô hình & ROC-AUC $\uparrow$ & AP $\uparrow$ & F1 $\uparrow$ & Log loss $\downarrow$\\\midrule
+L1 & \makecell{0.90331\\{\scriptsize $\pm 1.8\times10^{-4}$}} & \makecell{0.75803\\{\scriptsize $\pm 2.0\times10^{-4}$}} & \makecell{0.65534\\{\scriptsize $\pm 7.8\times10^{-4}$}} & \makecell{0.32060\\{\scriptsize $\pm 2.0\times10^{-4}$}} \\
+L2 & \makecell{0.90348\\{\scriptsize $\pm 7.1\times10^{-5}$}} & \makecell{0.75811\\{\scriptsize $\pm 3.5\times10^{-6}$}} & \makecell{0.65565\\{\scriptsize $\pm 4.4\times10^{-4}$}} & \makecell{0.32044\\{\scriptsize $\pm 3.2\times10^{-5}$}} \\
+Elastic Net & \makecell{0.90333\\{\scriptsize $\pm 1.5\times10^{-7}$}} & \makecell{0.75806\\{\scriptsize $\pm 1.3\times10^{-7}$}} & \makecell{0.65588\\{\scriptsize $\pm 0.0\times10^{0}$}} & \makecell{0.32056\\{\scriptsize $\pm 2.8\times10^{-8}$}} \\
+GBDT & \makecell{0.92696\\{\scriptsize $\pm 8.1\times10^{-6}$}} & \makecell{0.82478\\{\scriptsize $\pm 1.0\times10^{-5}$}} & \makecell{0.70677\\{\scriptsize $\pm 0.0\times10^{0}$}} & \makecell{0.27819\\{\scriptsize $\pm 1.4\times10^{-5}$}} \\
+EBM GAM* & \makecell{0.92674\\{\scriptsize $\pm 1.5\times10^{-4}$}} & \makecell{0.82542\\{\scriptsize $\pm 2.5\times10^{-4}$}} & \makecell{0.70688\\{\scriptsize $\pm 1.2\times10^{-3}$}} & \makecell{0.27678\\{\scriptsize $\pm 3.1\times10^{-4}$}} \\
+EBM GA2M* & \makecell{0.92722\\{\scriptsize $\pm 2.1\times10^{-4}$}} & \makecell{0.82661\\{\scriptsize $\pm 4.2\times10^{-4}$}} & \makecell{0.70884\\{\scriptsize $\pm 9.4\times10^{-4}$}} & \makecell{0.27581\\{\scriptsize $\pm 3.9\times10^{-4}$}} \\
+\bottomrule\end{tabularx}\end{table}
+\source{results/tuning_*/test_metrics.csv}
+GBDT đạt khoảng 0.9270 ROC-AUC và 0.8248 AP, cao hơn Elastic Net khoảng 0.9033 và 0.7581. Độ lệch chuẩn qua ba seed rất nhỏ vì dữ liệu cố định và quá trình huấn luyện gần như tất định; điều này không có nghĩa là độ bất định của kết quả trên quần thể gần 0. Độ lệch chuẩn giữa các phần kiểm định cũng không được dùng trực tiếp làm khoảng tin cậy vì các tập huấn luyện chồng lấn. Hai metric còn lại (accuracy, balanced accuracy) và hash artifact nằm trong \texttt{reports/evidence\_review.md}.
+\subsection{RQ2: regularization và độ thưa}
+Trong thí nghiệm ablation, nhóm chỉ thay dạng điều chuẩn tại C=1, giữ nguyên quy trình tiền xử lý, bộ tối ưu và các seed. Elastic Net dùng $\alpha=0.5$, khác với $\alpha=0.8$ ở phần giải thích. Một hệ số được xem là hoạt động khi $|\beta_j|>10^{-6}$.
+\begin{table}[H]\centering\small\caption{Ablation tại C=1 qua ba seed; ROC-AUC là trung bình $\pm$ độ lệch chuẩn mẫu.}
+\begin{tabular}{@{}lrrr@{}}\toprule Penalty & ROC-AUC & Active / 81 & Fit (s)\\\midrule
+L1 & $0.903317\pm2.41\times10^{-8}$ & 63 & 11.229\\L2 & $0.903339\pm6.04\times10^{-8}$ & 81 & 5.481\\Elastic Net & $0.903343\pm8.45\times10^{-8}$ & 66 & 7.585\\\bottomrule\end{tabular}\end{table}
+\source{results/ablation-3/ablation_metrics.csv}
+Chênh lệch AUC lớn nhất khoảng 0.000026, trong khi L1 có 18 và Elastic Net có 15 hệ số gần/bằng 0. Đây là cột sau mã hóa, không phải số biến gốc bị loại. Mô hình vẫn lưu toàn bộ vector hệ số, kể cả các giá trị bằng 0. Cùng C không bảo đảm các dạng điều chuẩn có mức phạt hiệu dụng như nhau. Nhóm chưa có mô hình không điều chuẩn làm đối chứng nên chưa đo được lợi ích của điều chuẩn so với việc bỏ hoàn toàn thành phần phạt.
+\finding{Trong thiết lập đã xét, GBDT cải thiện hiệu năng dự đoán, còn việc thay dạng điều chuẩn ảnh hưởng rõ đến độ thưa hơn là hiệu năng. Chưa chứng minh người dùng hiểu mô hình thưa tốt hơn. GBDT extended (AUC khoảng 0.9273) là thử nghiệm sau đó, không gộp vào cuộc so sánh ngân sách ban đầu.}
+
+\section{Giải thích hệ số và dự đoán cá nhân}
+\subsection{RQ3: hệ số và SHAP bổ sung cho nhau}
+Ở seed 42, Elastic Net có hệ số age 0.3142 (tỷ số odds 1.3692), education-num 0.7721 (2.1644) và hours-per-week 0.3924 (1.4806). Với các biến số này, một đơn vị tương ứng một độ lệch chuẩn của tập huấn luyện. Hệ số workclass Private là $-0.5204$ (tỷ số odds 0.5943) so với Federal-gov, khi giữ các đầu vào khác cố định.
+\source{results/tuning_logistic_elasticnet-3/features_seed42.csv}
+Phần giải thích dùng Elastic Net với C=1, $\alpha=0.8$ và GBDT gồm 200 cây, learning rate 0.1, độ sâu tối đa 4; cả hai dùng seed 42. Nhóm chọn 100 mẫu huấn luyện làm dữ liệu nền, 500 mẫu kiểm tra ngẫu nhiên và bổ sung các ca dự đoán đúng, sai hoặc bất đồng giữa hai mô hình. Mức quan trọng toàn cục chỉ tính trên 500 mẫu ban đầu. Sai số cộng tính tối đa là $5.13\times10^{-8}$ (GBDT) và $7.11\times10^{-15}$ (Logistic). Marital-status đứng đầu ở cả hai; age đứng thứ 2 ở GBDT và thứ 7 ở Logistic.
+\begin{figure}[H]\centering\includegraphics[width=0.87\linewidth,height=9.5cm,keepaspectratio]{waterfall.png}
+\caption{GBDT giải thích dòng 47: nhãn thật 0, xác suất 0.152. SHAP là log-odds; cộng từ base $-1.942$ đến $F(x)\approx-1.718$.}\end{figure}
+\source{results/explain-4/cases.csv; shap_grouped_gbdt.csv}
+Logistic dự đoán xác suất thu nhập cao cho hồ sơ này là 0.699. Ở ngưỡng 0.5, GBDT dự đoán đúng lớp âm, còn Logistic tạo một ca dương tính giả. Đóng góp SHAP của capital-gain ở GBDT bằng $-2.241$, của Logistic bằng $+0.925$. Đây là bằng chứng hai mô hình phân bổ đóng góp khác nhau, không chứng minh riêng tương tác gây cải thiện hiệu năng. Ca được chọn theo ID nhỏ nhất trong nhóm bất đồng, không đại diện cho toàn bộ lỗi. SHAP giải thích dự đoán kể cả khi mô hình sai.
+
+\section{Tái hiện có điều chỉnh thí nghiệm trong bài báo SHAP}
+Nhóm chọn Hình 3 và hai trò chơi của Hình 4 trong Lundberg \& Lee \cite{shap} để tái hiện. Với Hình 3, nhóm dựng cây dense 10 biến và sparse 100 biến, rồi liệt kê coalition trên các biến cây thực sự dùng để tính đáp án Shapley chính xác. Phạm vi này tập trung vào thuật toán attribution; khảo sát người dùng, DeepLIFT và MNIST nằm ngoài thực nghiệm của nhóm.
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{reproduction.png}
+\caption{Figure 3 v2: median và percentile 10--90 qua 200 lần ước lượng mỗi ngân sách. Dải tô không phải khoảng tin cậy của trung bình.}\end{figure}
+Ở phiên bản đầu, nhóm cấp ngân sách sampling cho một biến; cây sparse học thêm split trên biến 61. Ở phiên bản hai, nhóm giới hạn split để cây dùng ba biến, thêm Kernel top-10 và cấp cho biến được chọn ngân sách $n/M$. Cách này mô phỏng phân bổ ngân sách theo số biến nhưng chỉ tính biến được vẽ. Do chưa đếm thống nhất mọi lượt đánh giá nội bộ và có nhiều thay đổi giữa hai phiên bản, nhóm giới hạn việc so sánh ở từng thiết lập đã công bố.
+\begin{table}[H]\centering\small\caption{Kết quả tái hiện và chênh lệch.}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule Thí nghiệm & Tham chiếu & Kết quả nhóm\\\midrule
+Fig. 4 sickness & Shapley (1,1,0) & Exact/Kernel khớp số học.\\
+Fig. 4 max & Shapley (3,2,0) & Exact/Kernel khớp số học.\\
+Sickness, LIME & $\approx(-1.17,-1.17,-0.07)$ & $(0.370,0.380,0.015)$\\
+Max, LIME & $\approx(1.93,0.93,-0.03)$ & $(2.682,1.688,0.007)$\\
+Dense v2, n=1000 & Exact cây nhóm: 2.089953 & Kernel median 2.090664\\
+Sparse v2, n=1000 & Exact cây nhóm: 0.332365 & Kernel median 0.314191\\\bottomrule\end{tabularx}\end{table}
+\source{results/reproduce_shap_v2-6/fig3_summary.csv; fig4_values.csv}
+Ở Hình 3, nhóm giữ cố định seed 0, cây và đầu vào của từng thiết lập; mỗi ngân sách từ 200 đến 1.000 được lặp 200 lần để đo nhiễu ước lượng lời giải thích. Các lần lặp này không thay thế ba seed đánh giá mô hình chính. Cây, đầu vào và giá trị tham chiếu do nhóm dựng lại, nên đáp án Exact trong bảng là của chính cây đó, không phải số liệu gốc của bài báo. Với Kernel SHAP dùng AIC tại ngân sách 1.000, độ rộng dải phân vị 10--90 là 0.026220 ở cây dense và 0.053444 ở cây sparse.
+
+Các số LIME tham chiếu được đọc xấp xỉ từ hình của bài báo. Các cột khảo sát người dùng và DeepLIFT trong tệp kết quả cũng là số liệu tham chiếu, không phải kết quả nhóm chạy lại. Phiên bản, kernel, lấy mẫu và regularization là giả thuyết giải thích khác biệt, chưa được kiểm soát riêng. Kernel có dải hẹp hơn sampling chia ngân sách, nhưng sampling riêng cho một biến có thể có sai số median nhỏ hơn. Kết luận chỉ là tái hiện một phần xu hướng, không khớp hoàn toàn số liệu/code gốc.
+
+\section{Độ ổn định của lời giải thích}
+\subsection{Bootstrap tập huấn luyện: thay dữ liệu, giữ cấu hình}
+Nhóm lấy $n$ dòng có hoàn lại từ tập huấn luyện để tạo $D^{(b)}$, rồi học lại cả bước tiền xử lý và mô hình với siêu tham số, seed mô hình cố định. Mỗi mô hình được huấn luyện trên 30 mẫu bootstrap và một lần trên toàn bộ tập huấn luyện, tổng cộng 62 lần cho hai mô hình. Nhóm giữ nguyên 100 dòng dữ liệu nền và 500 dòng kiểm tra gốc. Tuy vậy, dữ liệu sau biến đổi và giá trị nền của lời giải thích vẫn có thể thay đổi khi bước tiền xử lý được học lại. Nhóm không tinh chỉnh lại siêu tham số trong bước này.
+
+Nhóm so sánh mức quan trọng của 12 biến gốc ở mỗi lần bootstrap với mô hình cùng loại học trên toàn bộ tập huấn luyện (ký hiệu full):
+\begin{equation}\rho_s=\operatorname{corr}(\operatorname{rank}I^{(b)},\operatorname{rank}I^{full}),\quad J(A,B)=\frac{|A\cap B|}{|A\cup B|}.\end{equation}
+Jaccard dùng tập top-5; nếu giữ bốn biến thì $J=4/6$, không phải 4/5. Spearman chỉ đo thứ tự, không đo độ lớn attribution.
+\begin{table}[H]\centering\small\caption{Ổn định global SHAP so với full fit.}
+\begin{tabularx}{\linewidth}{@{}lYYY@{}}\toprule Mô hình & Spearman mean / min & Jaccard mean / min & Giữ top-1\\\midrule
+Elastic Net & 0.9828 / 0.9650 & 0.8889 / 0.6667 & 30/30\\
+GBDT & 0.9814 / 0.8951 & 0.9000 / 0.6667 & 30/30\\\bottomrule\end{tabularx}\end{table}
+\source{results/stability-7/stability_summary.csv}
+Marital-status luôn đứng hạng 1, nhưng độ lớn đóng góp vẫn biến động. Relationship ở GBDT dao động hạng 4--8; thứ hạng toàn cục ổn định không bảo đảm lời giải thích cho từng cá nhân cũng ổn định. Tương quan thứ hạng giữa hai mô hình học trên toàn bộ tập huấn luyện là 0.8252: mỗi mô hình có thể ổn định với chính nó nhưng không hoàn toàn đồng thuận với mô hình khác.
+\subsection{Hệ số và hiệu năng khi train thay đổi}
+Tần suất được chọn (selection frequency) là tỷ lệ bootstrap có $|\beta|>10^{-6}$. Tỷ lệ cùng dấu (sign agreement) chỉ tính trong những lần hệ số hoạt động, so với mô hình học trên toàn bộ tập huấn luyện. Cột Married-spouse-absent active 26/30 lần, trong đó 19/26 cùng dấu; P05--P95 khoảng $[-0.414,0.229]$. Không khẳng định chiều quan hệ ổn định từ hệ số full nhỏ $-0.041$.
+
+Bộ chuẩn hóa và mã hóa được học lại ở mỗi lần bootstrap; một mức phân loại hiếm có thể vắng mặt, làm nhóm tham chiếu thay đổi. Phép so sánh hệ số hiện chưa hiệu chỉnh đầy đủ các khác biệt đó. Các phân vị chỉ tính từ hệ số có trong bảng, không tự bổ sung 0 cho cột vắng mặt.
+
+ROC-AUC trung bình $\pm$ độ lệch chuẩn qua các mẫu bootstrap huấn luyện là $0.90299\pm0.00059$ (Elastic Net) và $0.92535\pm0.00061$ (GBDT) trên tập kiểm tra cố định. Đây không phải kết quả bootstrap tập kiểm tra hay khoảng bất định cho toàn quần thể.
+\finding{Trong thiết lập này, thứ hạng toàn cục khá ổn định, nhưng một số biến ở giữa bảng xếp hạng và hệ số nhỏ vẫn biến động. Nhóm chưa đo độ nhạy khi đổi dữ liệu nền, tinh chỉnh lại mô hình, thay đổi phân bố dữ liệu hoặc xét từng lời giải thích cá nhân.}
+
+\section{EBM và hình dạng đóng góp}
+EBM GAM có ROC-AUC trung bình 0.9267; GA2M có tương tác đạt 0.9272, gần GBDT 0.9270. Mỗi EBM chỉ có một cấu hình: đây là mở rộng thăm dò. Điểm chưa tuning không phải ``cận dưới'', vì tuning tiếp không bảo đảm test tốt hơn.
+\begin{figure}[H]\centering
+\includegraphics[width=0.76\linewidth]{dependence-top.png}\\[0.2em]
+\includegraphics[width=0.76\linewidth]{dependence-bottom.png}
+\caption{Dependence từ 500 mẫu test. Đỏ: SHAP GBDT; xanh dương: SHAP Elastic Net; xanh lá: main-effect shape EBM có tương tác. Hình gốc được chia đôi để đọc rõ.}\end{figure}
+\source{results/analysis-7/plots/dependence.png; dependence_values.csv}
+Với biến số, Logistic có $\phi_j=(\beta_j/s_j)(x_j-\bar x_{j,bg})$, nên đường là tuyến tính. GBDT/EBM biểu diễn ngưỡng và phi tuyến: age tăng rồi chững/giảm, hours-per-week có các vùng thay đổi độ dốc. Capital-gain dùng trục symlog để hiển thị, không thay phép huấn luyện.
+
+Đường hàm thành phần của EBM không phải giá trị SHAP và chưa bao gồm các tương tác liên quan đến biến đang xét. Vì vậy, nhóm không dùng khoảng cách dọc giữa các đường như sai số của cùng một phép phân bổ đóng góp. Ở vùng có ít mẫu, các đoạn gấp khúc của đường EBM cũng có thể chưa ổn định.
+\finding{Kết quả gợi ý rằng biểu diễn phi tuyến cộng tính giúp thu hẹp khoảng cách hiệu năng với GBDT. Tuy nhiên, vai trò riêng của tương tác và mức hiểu của người dùng cần được đánh giá thêm.}
+
+\section{Bất định chênh lệch và phân tích nhóm}
+\subsection{Paired bootstrap test}
+Nhóm giữ cố định các mô hình đã huấn luyện ở seed 42 và lấy lại mẫu kiểm tra có hoàn lại 1.000 lần. Mỗi lần dùng cùng chỉ số dòng cho mọi mô hình rồi tính $\Delta^{(b)}=M_A^{(b)}-M_B^{(b)}$. Khoảng báo cáo là percentile 2.5--97.5; không bao gồm bất định train/tuning.
+\begin{table}[H]\centering\small\caption{Chênh lệch metric và khoảng bootstrap test.}
+\begin{tabularx}{\linewidth}{@{}Ylrr@{}}\toprule Cặp & Metric & $\Delta$ & Khoảng 95\%\\\midrule
+GBDT -- Elastic Net & AUC & +0.02363 & [0.02120, 0.02610]\\
+GBDT -- Elastic Net & Log loss & $-0.04236$ & [$-0.04630$, $-0.03850$]\\
+GBDT -- EBM GA2M & AUC & $-0.00007$ & [$-0.00137$, 0.00132]\\\bottomrule\end{tabularx}\end{table}
+\source{results/analysis-7/paired_bootstrap.csv}
+Chênh lệch với Elastic Net thuận lợi cho GBDT; AUC cao hơn và log loss thấp hơn. Khoảng chứa 0 của GBDT--EBM chưa chứng minh tương đương; cần biên tương đương đặt trước. Tỷ lệ bootstrap $\Delta\le0$ không được gọi trực tiếp là p-value. Chưa hiệu chỉnh đa so sánh, nên trình bày như phân tích bổ sung.
+\subsection{Khác biệt nhóm ở ngưỡng 0.5}
+Với mỗi nhóm dân số, nhóm tính tỷ lệ được dự đoán thuộc lớp thu nhập cao (selection rate), $TPR=TP/(TP+FN)$, $FPR=FP/(FP+TN)$, $PPV=TP/(TP+FP)$. Độ chênh (gap) là hiệu giữa tỷ lệ lớn nhất và nhỏ nhất trong các nhóm có ít nhất 100 mẫu.
+\begin{table}[H]\centering\small\caption{Gap theo sex, đơn vị điểm phần trăm.}
+\begin{tabular}{@{}lrrr@{}}\toprule Mô hình & Selection rate & TPR & FPR\\\midrule
+Elastic Net & 17.82 & 9.70 & 7.85\\GBDT & 17.27 & 7.23 & 6.11\\EBM GA2M & 17.18 & 5.77 & 6.15\\\bottomrule\end{tabular}\end{table}
+\source{results/analysis-7/group_gaps.csv; group_metrics.csv}
+Với GBDT, base rate Female/Male là 10.88\%/29.98\%; TPR là 58.64\%/65.88\%. PPV gần nhau (78.28\%/77.69\%) không đồng nghĩa mọi tỷ lệ đều cân bằng. Phân tích race có nhóm 159 người nhưng chỉ 19 ca dương: ngưỡng tổng mẫu chưa bảo đảm mẫu số TPR đủ lớn.
+\finding{Hiệu năng tổng thể tốt chưa loại bỏ chênh lệch nhóm. Chưa có khoảng bất định cho gap, khảo sát nhiều ngưỡng hoặc nhóm giao nhau; đây là mô tả, không phải chứng nhận fairness hay kết luận nguyên nhân chênh lệch.}
+
+\subsection{Hiệu năng và khả năng diễn giải}
+\textbf{Đổi từ mô hình tuyến tính sang mô hình cây đem lại lợi ích gì?} Trong so sánh chính, GBDT đạt ROC-AUC trung bình 0.9270, còn các biến thể hồi quy logistic đạt 0.9033–0.9035. Khi so sánh GBDT với Elastic Net trên cùng các quan sát ở seed 42, khoảng bootstrap 95\% của chênh lệch ROC-AUC nằm hoàn toàn phía trên 0 (bảng so sánh bootstrap theo cặp). Kết quả này củng cố nhận xét về khả năng xếp hạng của hai mô hình đã huấn luyện. Một cách giải thích là quan hệ giữa đặc trưng và thu nhập có thành phần phi tuyến: chỉ với các hàm một biến, EBM GAM đã đạt ROC-AUC khoảng 0.9267. Tuy nhiên, EBM và GBDT còn khác nhau về thuật toán huấn luyện và ngân sách tinh chỉnh. Phép so sánh hiện tại chưa tách riêng mức đóng góp của tính phi tuyến và của tương tác giữa các biến.
+
+\textbf{Lợi thế về hiệu năng đi cùng chi phí nào?} Trong môi trường chạy của nhóm, tinh chỉnh GBDT mất trung bình 146.27 giây, thấp hơn 239.22 giây của Elastic Net. Khi huấn luyện lại cấu hình đã chọn, GBDT mất 10.00 giây và Elastic Net mất 9.30 giây (bảng chi phí huấn luyện). Vì vậy, chi phí phụ thuộc vào bước đang xét. Sự khác biệt rõ hơn nằm ở cách kiểm tra dự đoán: với hồi quy logistic, nhóm có thể lần theo từng hệ số; với GBDT gồm 200 cây ở seed 42, nhóm dùng SHAP để phân tích đóng góp của đặc trưng. Các thời gian trong bảng chi phí huấn luyện chỉ bao gồm tinh chỉnh và huấn luyện lại; chi phí tính SHAP là một khoản riêng.
+
+\textbf{Mô hình thưa hơn có giúp việc diễn giải đáng tin cậy hơn?} Ở thí nghiệm giữ cố định C=1, L1 còn 63 hệ số hoạt động, Elastic Net còn 66 và L2 có 81. Chênh lệch ROC-AUC lớn nhất chỉ khoảng 0.000026. Như vậy, L1 làm giảm số hệ số cần xem xét mà vẫn giữ ROC-AUC gần với L2 trên tập kiểm tra này. Độ thưa và độ ổn định là hai câu hỏi riêng. Ở phân tích bootstrap với cấu hình đã tinh chỉnh, cả Elastic Net và GBDT đều xếp tình trạng hôn nhân ở vị trí đầu trong 30 lần lấy mẫu lại, trong khi thứ hạng của một số biến khác dao động (phần phân tích độ ổn định). Thí nghiệm đo độ ổn định của thứ hạng toàn cục; khả năng người đọc hiểu một dự đoán cá nhân vẫn là câu hỏi mở.
+
+\section{Kết luận và giới hạn}
+Trên tập kiểm tra Adult, GBDT đạt hiệu năng dự đoán cao nhất trong nhóm mô hình có cùng ngân sách tinh chỉnh (RQ1). Với hồi quy logistic, thay dạng điều chuẩn tại C=1 ảnh hưởng rõ nhất đến số hệ số hoạt động (RQ2). Khi giải thích dự đoán, hai mô hình cùng xếp tình trạng hôn nhân ở vị trí đầu nhưng phân bổ đóng góp khác nhau cho một số đặc trưng, trong đó có tuổi (RQ3). EBM cho thấy một mô hình có thể biểu diễn quan hệ phi tuyến bằng các hàm một biến và vẫn đạt ROC-AUC gần GBDT. Ở ngưỡng 0.5, chênh lệch tỷ lệ dương tính đúng giữa các nhóm giới tính vẫn xuất hiện ở cả ba mô hình trong phần phân tích theo nhóm (RQ4).
+
+Các kết luận trên dựa vào một bộ dữ liệu, một tập kiểm tra cố định và ba seed. Nhóm giữ các bản ghi trùng theo thiết kế ban đầu. Độ lệch chuẩn nhỏ giữa ba seed mô tả dao động trên cùng cách chia dữ liệu; khả năng khái quát sang một quần thể khác cần được đánh giá riêng. Mỗi biến thể EBM chỉ dùng một cấu hình và các phân tích mở rộng được thiết kế sau khi nhóm đã xem kết quả chính. Kết quả EBM giúp nhóm xem xét thêm vai trò của quan hệ phi tuyến trong các mô hình đã thử. Việc xác lập hai mô hình tương đương về hiệu năng, đánh giá khả năng hiểu của người dùng hoặc suy luận nhân quả đều cần thiết kế thí nghiệm riêng.
+
+% End of main report; references start on a separate page.
+\label{main-report-end}
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{shap} S. M. Lundberg và S.-I. Lee (2017). \emph{A Unified Approach to Interpreting Model Predictions}. \href{https://arxiv.org/abs/1705.07874}{arXiv:1705.07874}, v2, mục 5.1--5.2.
+\bibitem{ebm} H. Nori, S. Jenkins, P. Koch và R. Caruana (2019). \emph{InterpretML: A Unified Framework for Machine Learning Interpretability}. \href{https://arxiv.org/abs/1909.09223}{arXiv:1909.09223}.
+\bibitem{sklearn} scikit-learn 1.7.2. \href{https://scikit-learn.org/1.7/modules/linear_model.html}{Linear Models}; \href{https://scikit-learn.org/1.7/modules/generated/sklearn.model_selection.GridSearchCV.html}{GridSearchCV}. Quy ước loss, penalty và chọn tham số.
+\bibitem{adult} UCI Machine Learning Repository. \href{https://archive.ics.uci.edu/dataset/2/adult}{Adult dataset}. Nguồn tải và checksum trong artifact data\_check-1.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{Phụ lục \Alph{section}}
+\renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
+\section{Khả năng tái lập và nguồn mã}
+\subsection{Nguồn kết quả và chạy lại}
+Nhóm lưu dự đoán, các chỉ số đánh giá, cấu hình và thông tin môi trường theo từng thí nghiệm. Để kiểm chứng số liệu, nhóm tính lại sáu metric từ 21 tệp dự đoán và đối chiếu với sai số cho phép $10^{-10}$. Bảng đối chiếu và hash nguồn được lưu tại \texttt{reports/evidence\_review.md}; bước này kiểm tra kết quả có sẵn, không huấn luyện lại mô hình.
+
+Mã thí nghiệm nằm trong \texttt{experiments/}, cấu hình trong \texttt{configs/}; README mô tả quy trình chạy lại thí nghiệm. Nhóm sử dụng các triển khai thuật toán của scikit-learn, SHAP, LIME và InterpretML; phần tích hợp pipeline, điều phối thí nghiệm, kiểm tra và tổng hợp được quản lý bằng Git. Các thư mục kết quả tương ứng là tuning\_*, ablation-3, explain-4, reproduce\_shap\_v2-6, stability-7 và analysis-7.
+Các phiên bản thư viện được ghi trong \path{requirements.txt}; \path{configs/suites.json} liệt kê các bộ thí nghiệm. Từ thư mục gốc, lệnh dưới đây xem kế hoạch chạy đầy đủ; thêm \texttt{--execute} để thực thi:
+\begin{verbatim}
+python -m experiments.run_suite --suite full --run-id nhom8-full-01
+\end{verbatim}
+Mỗi lần chạy lại cần một mã mới để giữ nguyên kết quả đã lưu. Các cấu hình giải thích, độ ổn định và phân tích bổ sung hiện giữ siêu tham số của lần chạy gốc; nếu tinh chỉnh lại chọn cấu hình khác, nhóm cần đối chiếu trước khi cập nhật chúng. \path{docs/local.md} hướng dẫn cài đặt và \path{docs/refactor_validation.md} ghi phạm vi kiểm chứng sau tái cấu trúc.
+
+Nhóm dùng triển khai thư viện từ \href{https://github.com/scikit-learn/scikit-learn}{scikit-learn}, \href{https://github.com/shap/shap}{SHAP}, \href{https://github.com/marcotcr/lime}{LIME} và \href{https://github.com/interpretml/interpret}{InterpretML}. Phần nhóm xây dựng và chỉnh sửa trong kho mã gồm quy trình dữ liệu, cấu hình và điều phối thí nghiệm, bài toán tổng hợp để tái hiện, kiểm tra kết quả và tổng hợp báo cáo; nhóm không trình bày các thuật toán thư viện như phần tự cài đặt từ đầu.
+
+Bản thảo trước ghi nhận lần chạy lại mô hình cơ sở ngày 26/11/2026. Ở lần đối chiếu này, nhóm chưa xác minh lại được bảng chỉ số của lần chạy đó do giới hạn truy cập.
+
+\clearpage
+\section{Phân công và khai báo sử dụng AI}
+\subsection{Phân công và đóng góp}
+\begin{table}[H]\centering\small\caption{Phần việc của các thành viên.}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}\toprule Thành viên & Phần việc ghi nhận & Tỷ lệ\\\midrule
+Đinh Trương Tuệ Linh & Trưởng nhóm. Trực tiếp rà soát và chỉnh sửa báo cáo. Theo phân công, phụ trách tái hiện thí nghiệm và tích hợp kết quả. & Chưa xác nhận\\
+Đinh Thị Thu Thủy & Xây dựng mã cho các thí nghiệm ban đầu, chạy thí nghiệm và tổng hợp kết quả. & Chưa xác nhận\\
+Hứa Phước Trường & Chưa xác nhận phần việc & Chưa xác nhận\\\bottomrule\end{tabularx}\end{table}
+Nhóm sẽ xác nhận tỷ lệ đóng góp theo phần việc thực tế, với tổng bằng 100\%.
+\subsection{Khai báo sử dụng công cụ AI}
+Khi xây dựng mã thực nghiệm, nhóm sử dụng Claude Code để hỗ trợ viết mã và GitHub Copilot khi cấu hình GitHub Actions, tổng hợp số liệu. Nhóm sử dụng OpenAI Codex trong quá trình lập đề cương, xây dựng khung phân tích, chỉnh sửa mã, chuẩn bị công cụ chạy lại và biên tập bản thảo. Nhóm kiểm tra các chỉ số bằng cách tính lại từ những tệp dự đoán đã lưu, đối chiếu kết quả giữa các mô hình và xác định phạm vi kết luận trong báo cáo.
+
+\subsection{Thông tin chờ nhóm xác nhận}
+\begin{itemize}
+\item \confirm{tỷ lệ đóng góp và phần việc thực tế}.
+\item \confirm{ngày nộp proposal trước thực nghiệm; hồ sơ baseline tuần 3}.
+\item \confirm{phương án slide/Q\&A hoặc video; ngày nộp chính thức}.
+\end{itemize}
+\clearpage
+\section{Đối chiếu với yêu cầu của đề bài}
+\begin{table}[H]\centering\footnotesize
+\caption{Phạm vi đáp ứng yêu cầu và các nội dung còn cần xác nhận.}
+\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}Y@{}}\toprule
+Yêu cầu & Nội dung và phạm vi kiểm chứng\\\midrule
+Topic 1: hồi quy điều chuẩn, CV, mô hình hộp đen, hệ số và SHAP & Có L1/L2/Elastic Net, GBDT, hệ số và SHAP. EBM, bootstrap và phân tích nhóm là phần mở rộng.\\
+4.1: proposal, baseline & Đề cương trong README; có kết quả mô hình cơ sở. Ngày nộp proposal và báo cáo tuần 3 chưa xác nhận.\\
+4.1: toán học, tái hiện, ablation & Có hàm mục tiêu, cách tối ưu, tái hiện có điều chỉnh Hình 3--4 và ablation dạng điều chuẩn. Chưa tái hiện toàn bộ bài báo.\\
+4.2: chia dữ liệu, ba seed, mean/std, ngân sách & Có chia train/test chính thức, validation qua CV; kết quả chính qua ba seed và 12 cấu hình mỗi biến thể. Phân tích một seed và mở rộng được ghi riêng.\\
+4.2: phần cứng, thời gian, số tham số & Có RAM, số CPU logic, thời gian và số hệ số/nút/giá trị hàm. Thiếu tên mẫu CPU; các đại lượng cấu trúc không cùng định nghĩa số tham số.\\
+4.3: mã nguồn, hướng dẫn và nguồn tham khảo & Có Git, README, requirements, config và nguồn thư viện. Chưa xác nhận chạy lại độc lập toàn bộ thí nghiệm.\\
+4.4: AI và trách nhiệm giải thích & Đã khai báo công cụ và phần hỗ trợ. Mỗi thành viên cần tự kiểm tra khả năng giải thích mã nguồn và công thức trước khi trình bày.\\\bottomrule
+\end{tabularx}\end{table}
 \end{document}
