@@ -492,6 +492,8 @@ Báo cáo trình bày quá trình thực nghiệm lại và đối chiếu kết
 
 Trên bộ dữ liệu Adult, nhóm so sánh ba biến thể hồi quy logistic (điều chuẩn L1, L2 và Elastic Net) với mô hình cây tăng cường theo gradient (GBDT). Nhóm diễn giải dự đoán qua hệ số hồi quy và giá trị SHAP. Với mỗi mô hình chính, nhóm đánh giá 12 cấu hình bằng kiểm định chéo 5 phần và lặp lại với ba giá trị khởi tạo ngẫu nhiên (seed). Trên tập kiểm tra, GBDT đạt ROC-AUC khoảng 0.9270, còn các biến thể hồi quy logistic đạt khoảng 0.9033–0.9035. Việc đổi dạng điều chuẩn ảnh hưởng rõ nhất đến số hệ số khác 0. EBM được khảo sát bổ sung như một mô hình cộng tính phi tuyến; kết quả gần GBDT về mặt số học nhưng chưa chứng minh tương đương thống kê hoặc tính dễ hiểu đối với người dùng. Thí nghiệm SHAP trên bài toán nhỏ và cây tổng hợp minh họa local accuracy và hiệu quả mẫu dưới các giả định được công bố. Các kết luận áp dụng cho bộ dữ liệu và quy trình thực nghiệm của nhóm.
 
+Trong thiết lập thực nghiệm trên Adult, hồi quy logistic mang lại tính diễn giải nội tại cao nhất nhờ biểu thức tuyến tính gọn (81 hệ số và 1 hệ số chặn, đọc trực tiếp qua \textit{odds ratio}; L1 tại $C=1$ giảm xuống còn 63 hệ số hoạt động mà không làm giảm ROC-AUC), nhưng bị giới hạn bởi giả định tuyến tính trên thang log-odds. Ngược lại, GBDT cải thiện hiệu năng dự đoán rõ rệt ($+0{,}0236$ ROC-AUC so với Elastic Net ở seed 42, AP tăng từ $0{,}7581$ lên $0{,}8248$), đổi lại cấu trúc 200 cây (5.938 nút, 3.069 lá) không thể đọc trực tiếp và đòi hỏi giải thích hậu nghiệm bằng SHAP (đạt sai số cộng tính tối đa $5{,}1\times 10^{-8}$ và độ ổn định thứ hạng Spearman trung bình $0{,}981$ qua 30 lần bootstrap). EBM (GAM/GA2M) gợi ý hướng trung gian với các hàm thành phần phi tuyến đạt ROC-AUC $0{,}9267$--$0{,}9272$, song số bin lớn và các cặp tương tác vẫn đòi hỏi công sức kiểm tra của người đọc.
+
 Nhóm đối chiếu các chỉ số trong báo cáo với kết quả tính từ các tệp dự đoán đã lưu. Các lần chạy lại được ghi riêng để so sánh với kết quả ban đầu.
 
 \subsection{Bài toán và động cơ}
@@ -645,7 +647,7 @@ Trong thí nghiệm ablation, nhóm chỉ thay dạng điều chuẩn tại C=1,
 L1 & $0.903317\pm2.41\times10^{-8}$ & 63 & 11.229\\L2 & $0.903339\pm6.04\times10^{-8}$ & 81 & 5.481\\Elastic Net & $0.903343\pm8.45\times10^{-8}$ & 66 & 7.585\\\bottomrule\end{tabular}\end{table}
 \source{results/ablation-3/ablation_metrics.csv}
 Chênh lệch AUC lớn nhất khoảng 0.000026, trong khi L1 có 18 và Elastic Net có 15 hệ số gần/bằng 0. Đây là cột sau mã hóa, không phải số biến gốc bị loại. Mô hình vẫn lưu toàn bộ vector hệ số, kể cả các giá trị bằng 0. Cùng C không bảo đảm các dạng điều chuẩn có mức phạt hiệu dụng như nhau. Nhóm chưa có mô hình không điều chuẩn làm đối chứng nên chưa đo được lợi ích của điều chuẩn so với việc bỏ hoàn toàn thành phần phạt.
-\finding{Trong thiết lập đã xét, GBDT cải thiện hiệu năng dự đoán, còn việc thay dạng điều chuẩn ảnh hưởng rõ đến độ thưa hơn là hiệu năng. Chưa chứng minh người dùng hiểu mô hình thưa tốt hơn. GBDT extended (AUC khoảng 0.9273) là thử nghiệm sau đó, không gộp vào cuộc so sánh ngân sách ban đầu.}
+\finding{Trong thiết lập đã xét, GBDT cải thiện hiệu năng dự đoán, còn việc thay dạng điều chuẩn ảnh hưởng rõ đến độ thưa hơn là hiệu năng. Chưa chứng minh người dùng hiểu mô hình thưa tốt hơn.}
 
 \section{Giải thích hệ số và dự đoán cá nhân}
 \subsection{RQ3: hệ số và SHAP bổ sung cho nhau}
@@ -660,7 +662,7 @@ Logistic dự đoán xác suất thu nhập cao cho hồ sơ này là 0.699. Ở
 \section{Tái hiện có điều chỉnh thí nghiệm trong bài báo SHAP}
 Nhóm chọn Hình 3 và hai trò chơi của Hình 4 trong Lundberg \& Lee \cite{shap} để tái hiện. Với Hình 3, nhóm dựng cây dense 10 biến và sparse 100 biến, rồi liệt kê coalition trên các biến cây thực sự dùng để tính đáp án Shapley chính xác. Phạm vi này tập trung vào thuật toán attribution; khảo sát người dùng, DeepLIFT và MNIST nằm ngoài thực nghiệm của nhóm.
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{reproduction.png}
-\caption{Figure 3 v2: median và percentile 10--90 qua 200 lần ước lượng mỗi ngân sách. Dải tô không phải khoảng tin cậy của trung bình.}\end{figure}
+\caption{Figure 3: median và percentile 10--90 qua 200 lần ước lượng mỗi ngân sách. Dải tô không phải khoảng tin cậy của trung bình.}\end{figure}
 Ở phiên bản đầu, nhóm cấp ngân sách sampling cho một biến; cây sparse học thêm split trên biến 61. Ở phiên bản hai, nhóm giới hạn split để cây dùng ba biến, thêm Kernel top-10 và cấp cho biến được chọn ngân sách $n/M$. Cách này mô phỏng phân bổ ngân sách theo số biến nhưng chỉ tính biến được vẽ. Do chưa đếm thống nhất mọi lượt đánh giá nội bộ và có nhiều thay đổi giữa hai phiên bản, nhóm giới hạn việc so sánh ở từng thiết lập đã công bố.
 \begin{table}[H]\centering\small\caption{Kết quả tái hiện và chênh lệch.}
 \begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule Thí nghiệm & Tham chiếu & Kết quả nhóm\\\midrule
@@ -765,8 +767,6 @@ python -m experiments.run_suite --suite full --run-id nhom8-full-01
 Mỗi lần chạy lại cần một mã mới để giữ nguyên kết quả đã lưu. Các cấu hình giải thích, độ ổn định và phân tích bổ sung hiện giữ siêu tham số của lần chạy gốc; nếu tinh chỉnh lại chọn cấu hình khác, nhóm cần đối chiếu trước khi cập nhật chúng. \path{docs/local.md} hướng dẫn cài đặt và \path{docs/refactor_validation.md} ghi phạm vi kiểm chứng sau tái cấu trúc.
 
 Nhóm dùng triển khai thư viện từ \href{https://github.com/scikit-learn/scikit-learn}{scikit-learn}, \href{https://github.com/shap/shap}{SHAP}, \href{https://github.com/marcotcr/lime}{LIME} và \href{https://github.com/interpretml/interpret}{InterpretML}. Phần nhóm xây dựng và chỉnh sửa trong kho mã gồm quy trình dữ liệu, cấu hình và điều phối thí nghiệm, bài toán tổng hợp để tái hiện, kiểm tra kết quả và tổng hợp báo cáo; nhóm không trình bày các thuật toán thư viện như phần tự cài đặt từ đầu.
-
-Bản thảo trước ghi nhận lần chạy lại mô hình cơ sở ngày 26/11/2026. Ở lần đối chiếu này, nhóm chưa xác minh lại được bảng chỉ số của lần chạy đó do giới hạn truy cập.
 
 \clearpage
 \section{Phân công và khai báo sử dụng AI}
