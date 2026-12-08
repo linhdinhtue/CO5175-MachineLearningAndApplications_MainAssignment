@@ -48,8 +48,8 @@ Trong giai đoạn ghi nhận ngày 19/11/2026, Thủy xây dựng mã thực ng
 ## Giai đoạn 0 — Thiết lập chung (đầu tuần 1)
 
 - [ ] Thêm tất cả thành viên làm collaborator trên GitHub; thống nhất quy ước branch/commit (`feat:`, `fix:`, `docs:`, `exp:`).
-- [x] Cập nhật `.gitignore`: bỏ qua `data/raw/` và `results/reproductions/`; giữ các kết quả lịch sử trong kho mã. **(Thủy)**
-- [x] Chạy thí nghiệm trên GitHub Actions (nhánh `Thuy-branch`, tự chạy khi push; danh sách chạy trong `configs/ci_runs.json`, kết quả là artifact). **(Thủy)**
+- [x] Cập nhật `.gitignore`: bỏ qua `data/raw/` và `results/reproductions/`; giữ các kết quả lịch sử trong kho mã. 
+- [x] Chạy thí nghiệm trên GitHub Actions (nhánh `Thuy-branch`, tự chạy khi push; danh sách chạy trong `configs/ci_runs.json`, kết quả là artifact). 
 - [x] Hai workflow trên bản `origin/main` đã lưu đều khai báo `workflow_dispatch`.
 - [ ] Rút gọn `requirements.txt` còn các gói thực sự dùng; bổ sung `interpret` nếu làm phần EBM.
 - [ ] Chọn hình thức trình bày: A (thuyết trình 20' + Q&A) hoặc B (video 10').
@@ -58,25 +58,25 @@ Trong giai đoạn ghi nhận ngày 19/11/2026, Thủy xây dựng mã thực ng
 
 - [ ] Rút gọn proposal xuống **1–2 trang** (đề yêu cầu); chuyển chi tiết sang `docs/analysis_and_discussion.md`.
 - [ ] Ghi phân công thực tế (tên + MSSV) trong bảng tiến độ của README.
-- [x] Đọc Lundberg & Lee (2017), chốt **hình/thí nghiệm gốc**: Figure 3 (mục 5.1) và Figure 4 (mục 5.2) — ghi trong mục 6 của docs. **(Thủy)**
+- [x] Đọc Lundberg & Lee (2017), chốt **hình/thí nghiệm gốc**: Figure 3 (mục 5.1) và Figure 4 (mục 5.2) — ghi trong mục 6 của docs. 
 - [x] Đã dẫn Nori và cộng sự (2019) về InterpretML trong mục 6 của báo cáo.
-- [x] Chốt hướng **bonus**: cả 3 hướng EBM (trọng tâm), ổn định giải thích, fairness — lý do xem mục "Chiến lược tối đa điểm". **(Thủy)**
+- [x] Chốt hướng **bonus**: cả 3 hướng EBM (trọng tâm), ổn định giải thích, fairness — lý do xem mục "Chiến lược tối đa điểm". 
 - [ ] Xuất proposal ra PDF và nộp qua LMS (trưởng nhóm nộp).
 
 ## Giai đoạn 2 — Tài liệu & baseline (tuần 2–3)
 
 ### 2.1 Dữ liệu
-- [x] `src/data/loader.py`: tải Adult (`adult.data`, `adult.test`) từ UCI. — `data_check-1` **(Thủy)**
-- [x] `data_meta.json`: URL nguồn, SHA-256, số dòng, tỷ lệ nhãn train/test. — `data_check-1` **(Thủy)**
-- [x] Chuẩn hóa nhãn (`>50K.` → `>50K`), `?` → missing, giữ bản ghi trùng (24 train / 5 test). — `data_check-1` **(Thủy)**
+- [x] `src/data/loader.py`: tải Adult (`adult.data`, `adult.test`) từ UCI. — `data_check-1` 
+- [x] `data_meta.json`: URL nguồn, SHA-256, số dòng, tỷ lệ nhãn train/test. — `data_check-1` 
+- [x] Chuẩn hóa nhãn (`>50K.` → `>50K`), `?` → missing, giữ bản ghi trùng (24 train / 5 test). — `data_check-1` 
 - [x] Đã chạy [notebook EDA](../notebooks/view_data.ipynb) trên tập huấn luyện Adult và phân tích phân bố nhãn, giá trị thiếu, biến số, biến phân loại và tương quan.
 
 ### 2.2 Pipeline & baseline
-- [x] `src/data/preprocessing.py`: `ColumnTransformer` (median/mode impute, one-hot, `StandardScaler` cho Logistic); bỏ `fnlwgt`, `education`. **(Thủy)**
-- [x] Stratified 5-fold theo seed {42, 2026, 5175} (trong `experiments/modeling/baseline.py`, `experiments/modeling/tuning.py`). **(Thủy)**
-- [x] `src/evaluation/metrics.py`: ROC-AUC, AP, F1, balanced accuracy, accuracy, log-loss (ngưỡng 0.5). **(Thủy)**
-- [x] `configs/modeling/baseline.json` + `experiments/modeling/baseline.py`: Logistic L2 `C=1`, 3 seed — test ROC-AUC 0.9033. — `baseline-1` **(Thủy)**
-- [x] Lưu số CPU logic, dung lượng RAM, hệ điều hành và phiên bản thư viện trong `env.json`; tên mẫu CPU để trống trong kết quả baseline. **(Thủy)**
+- [x] `src/data/preprocessing.py`: `ColumnTransformer` (median/mode impute, one-hot, `StandardScaler` cho Logistic); bỏ `fnlwgt`, `education`. 
+- [x] Stratified 5-fold theo seed {42, 2026, 5175} (trong `experiments/modeling/baseline.py`, `experiments/modeling/tuning.py`). 
+- [x] `src/evaluation/metrics.py`: ROC-AUC, AP, F1, balanced accuracy, accuracy, log-loss (ngưỡng 0.5). 
+- [x] `configs/modeling/baseline.json` + `experiments/modeling/baseline.py`: Logistic L2 `C=1`, 3 seed — test ROC-AUC 0.9033. — `baseline-1` 
+- [x] Lưu số CPU logic, dung lượng RAM, hệ điều hành và phiên bản thư viện trong `env.json`; tên mẫu CPU để trống trong kết quả baseline. 
 
 ### 2.3 Lý thuyết
 - [x] Đã so sánh các phương pháp diễn giải nội tại và hậu nghiệm trong mục 1.2, 2 và 3.6 của báo cáo.
@@ -87,41 +87,41 @@ Trong giai đoạn ghi nhận ngày 19/11/2026, Thủy xây dựng mã thực ng
 ## Giai đoạn 3 — Tái hiện & thực nghiệm (tuần 4–6)
 
 ### 3.1 Tuning mô hình chính
-- [x] `configs/modeling/tuning_*.json` cho L1, L2, Elastic Net, GBDT (12 cấu hình mỗi biến thể). — `tuning_*-3` **(Thủy)**
-- [x] `experiments/modeling/tuning.py`: `GridSearchCV` theo ROC-AUC, refit toàn train, đánh giá test; lưu `cv_results_`, tham số tốt nhất, dự đoán test, thời gian tuning/refit/inference. — `tuning_*-3` **(Thủy)**
+- [x] `configs/modeling/tuning_*.json` cho L1, L2, Elastic Net, GBDT (12 cấu hình mỗi biến thể). — `tuning_*-3` 
+- [x] `experiments/modeling/tuning.py`: `GridSearchCV` theo ROC-AUC, refit toàn train, đánh giá test; lưu `cv_results_`, tham số tốt nhất, dự đoán test, thời gian tuning/refit/inference. — `tuning_*-3` 
 - [x] Mã hiện tại ghi cảnh báo hội tụ theo từng fold và số lượt huấn luyện lỗi. Kết quả tuning lịch sử chưa có đầy đủ nhật ký theo fold.
-- [x] Đếm kích thước mô hình: hệ số + intercept (Logistic); số cây/nút/lá (GBDT); dung lượng model. **(Thủy)**
-- [x] Chênh lệch theo cặp kèm KTC bootstrap 95% trên test: GBDT − Elastic Net ROC-AUC +0.0236 [0.0212, 0.0261]; GBDT − EBM chứa 0. — `analysis-7` **(Thủy)**
-- [x] Phân tích độ nhạy GBDT với lưới mở rộng — chỉ +0.0003 ROC-AUC, khoảng cách GBDT–Logistic không bị ước lượng thấp. — `tuning_gbdt_extended-4` **(Thủy)**
+- [x] Đếm kích thước mô hình: hệ số + intercept (Logistic); số cây/nút/lá (GBDT); dung lượng model. 
+- [x] Chênh lệch theo cặp kèm KTC bootstrap 95% trên test: GBDT − Elastic Net ROC-AUC +0.0236 [0.0212, 0.0261]; GBDT − EBM chứa 0. — `analysis-7` 
+- [x] Phân tích độ nhạy GBDT với lưới mở rộng — chỉ +0.0003 ROC-AUC, khoảng cách GBDT–Logistic không bị ước lượng thấp. — `tuning_gbdt_extended-4` 
 
 ### 3.2 Ablation (bắt buộc)
-- [x] `configs/modeling/ablation.json` + `experiments/modeling/ablation.py`: L1/L2/EN tại `C=1`, `l1_ratio=0.5`; đo hiệu năng, số hệ số |β|>1e-6, refit time. — `ablation-3` **(Thủy)**
+- [x] `configs/modeling/ablation.json` + `experiments/modeling/ablation.py`: L1/L2/EN tại `C=1`, `l1_ratio=0.5`; đo hiệu năng, số hệ số |β|>1e-6, refit time. — `ablation-3` 
 
 ### 3.3 Giải thích
-- [x] Bảng hệ số, odds ratio, nhóm tham chiếu (`features_seed*.csv`, `reference_categories.json`); tỷ lệ chọn và cùng dấu qua seed (mục 4.1 docs). — `tuning_*-3` **(Thủy)**
-- [x] `experiments/explainability/explain.py`: TreeExplainer (GBDT) + LinearExplainer (Elastic Net), 100 background, 500 mẫu test cố định (lưu ID); beeswarm, bar, waterfall. — `explain-4` **(Thủy)**
-- [x] Kiểm tra local accuracy: sai số max 5.1e-8 (GBDT), 7.1e-15 (Logistic). — `explain-4` **(Thủy)**
-- [x] Gộp SHAP theo biến gốc, lưu cả bản chưa gộp. — `explain-4` **(Thủy)**
-- [x] Chọn TP/TN/FP/FN (ID nhỏ nhất, seed 42) và 4 mẫu Logistic/GBDT bất đồng. — `explain-4` **(Thủy)**
-- [x] Dependence plot 4 biến số: xác nhận `age` chữ U ngược, `capital-gain` dạng ngưỡng, `hours-per-week` bão hòa; `education-num` gần tuyến tính (mục 7.2 docs). — `analysis-7` **(Thủy)**
+- [x] Bảng hệ số, odds ratio, nhóm tham chiếu (`features_seed*.csv`, `reference_categories.json`); tỷ lệ chọn và cùng dấu qua seed (mục 4.1 docs). — `tuning_*-3` 
+- [x] `experiments/explainability/explain.py`: TreeExplainer (GBDT) + LinearExplainer (Elastic Net), 100 background, 500 mẫu test cố định (lưu ID); beeswarm, bar, waterfall. — `explain-4` 
+- [x] Kiểm tra local accuracy: sai số max 5.1e-8 (GBDT), 7.1e-15 (Logistic). — `explain-4` 
+- [x] Gộp SHAP theo biến gốc, lưu cả bản chưa gộp. — `explain-4` 
+- [x] Chọn TP/TN/FP/FN (ID nhỏ nhất, seed 42) và 4 mẫu Logistic/GBDT bất đồng. — `explain-4` 
+- [x] Dependence plot 4 biến số: xác nhận `age` chữ U ngược, `capital-gain` dạng ngưỡng, `hours-per-week` bão hòa; `education-num` gần tuyến tính (mục 7.2 docs). — `analysis-7` 
 
 ### 3.4 Tái hiện paper
-- [x] `experiments/reproduction/reproduce_shap.py`: Shapley chính xác bằng liệt kê tập con; khớp KernelExplainer (Figure 4, sai số ~1e-16) và TreeExplainer (sai số ≤ 5.5e-8). — `reproduce_shap-5` **(Thủy)**
-- [x] Figure 4: Kernel SHAP = Shapley chính xác = số của paper (1, 1, 0) và (3, 2, 0); LIME khác SHAP như paper nhưng khác cả số LIME của paper. — `reproduce_shap-5` **(Thủy)**
-- [x] Figure 3: Kernel SHAP hẹp hơn Shapley sampling ở mọi cỡ mẫu, LIME lệch; hình sparse gần trùng paper khi chia ngân sách sampling cho M đặc trưng. Còn 1 chênh lệch có giả thuyết: Kernel SHAP lệch thấp ~0.02 ở cây sparse. — `reproduce_shap-5`, `reproduce_shap_v2-6` **(Thủy)**
-- [x] Điền bảng mục 6 trong docs (locator, số đọc từ hình, kết quả lần 1 và lần 2, chênh lệch). **(Thủy)**
+- [x] `experiments/reproduction/reproduce_shap.py`: Shapley chính xác bằng liệt kê tập con; khớp KernelExplainer (Figure 4, sai số ~1e-16) và TreeExplainer (sai số ≤ 5.5e-8). — `reproduce_shap-5` 
+- [x] Figure 4: Kernel SHAP = Shapley chính xác = số của paper (1, 1, 0) và (3, 2, 0); LIME khác SHAP như paper nhưng khác cả số LIME của paper. — `reproduce_shap-5` 
+- [x] Figure 3: Kernel SHAP hẹp hơn Shapley sampling ở mọi cỡ mẫu, LIME lệch; hình sparse gần trùng paper khi chia ngân sách sampling cho M đặc trưng. Còn 1 chênh lệch có giả thuyết: Kernel SHAP lệch thấp ~0.02 ở cây sparse. — `reproduce_shap-5`, `reproduce_shap_v2-6` 
+- [x] Điền bảng mục 6 trong docs (locator, số đọc từ hình, kết quả lần 1 và lần 2, chênh lệch). 
 
 ### 3.5 Mở rộng / bonus (đã chọn cả 3)
-- [x] EBM GAM 0.9267 và GA2M 0.9272 ROC-AUC — ngang GBDT 0.9270 mà vẫn diễn giải trực tiếp được (mục 7.1 docs). — `tuning_ebm_gam-7`, `tuning_ebm_ga2m-7` **(Thủy)**
-- [x] Bootstrap 30 lần: Spearman xếp hạng ≥ 0.90, top-1 giữ nguyên 30/30; 34/81 hệ số ổn định hoàn toàn (mục 7.3 docs). — `stability-7` **(Thủy)**
-- [x] Fairness: GBDT/EBM thu hẹp chênh TPR theo `sex` (0.10 → 0.06–0.07); chênh theo `race` lớn nhưng nhóm nhỏ (mục 7.4 docs). — `analysis-7` **(Thủy)**
-- [x] Ghim `interpret-core==0.7.8` trong `requirements.txt`. **(Thủy)**
+- [x] EBM GAM 0.9267 và GA2M 0.9272 ROC-AUC — ngang GBDT 0.9270 mà vẫn diễn giải trực tiếp được (mục 7.1 docs). — `tuning_ebm_gam-7`, `tuning_ebm_ga2m-7` 
+- [x] Bootstrap 30 lần: Spearman xếp hạng ≥ 0.90, top-1 giữ nguyên 30/30; 34/81 hệ số ổn định hoàn toàn (mục 7.3 docs). — `stability-7` 
+- [x] Fairness: GBDT/EBM thu hẹp chênh TPR theo `sex` (0.10 → 0.06–0.07); chênh theo `race` lớn nhưng nhóm nhỏ (mục 7.4 docs). — `analysis-7` 
+- [x] Ghim `interpret-core==0.7.8` trong `requirements.txt`. 
 
 ## Giai đoạn 4 — Phân tích & hoàn thiện (tuần 7–8)
 
 ### 4.1 Phân tích
-- [x] Điền bảng kết quả chính, bảng ablation, bảng SHAP trong docs từ artifact. **(Thủy)**
-- [x] Viết thảo luận và kết luận RQ1–RQ3, hạn chế (mục 7.5 docs) — dùng làm khung cho báo cáo PDF. **(Thủy)**
+- [x] Điền bảng kết quả chính, bảng ablation, bảng SHAP trong docs từ artifact. 
+- [x] Viết thảo luận và kết luận RQ1–RQ3, hạn chế (mục 7.5 docs) — dùng làm khung cho báo cáo PDF. 
 - [x] Đã đối chiếu sáu chỉ số từ 21 tệp dự đoán đã lưu; xem [bảng kiểm chứng](../reports/evidence_review.md).
 - [ ] Rà soát: mọi con số trong báo cáo truy được tới artifact.
 
@@ -139,8 +139,8 @@ Trong giai đoạn ghi nhận ngày 19/11/2026, Thủy xây dựng mã thực ng
 - [x] Đã đồng bộ bản LaTeX với Markdown, xuất và kiểm tra PDF cuối.
 
 ### 4.3 Mã nguồn & tái lập
-- [x] Script chạy toàn bộ qua `configs/ci_runs.json` (CI) và bảng lệnh chạy cục bộ trong README mục 6.1. **(Thủy)**
-- [x] README: lệnh cài đặt, chạy từng thí nghiệm, nguồn mã, khai báo AI. **(Thủy)**
+- [x] Script chạy toàn bộ qua `configs/ci_runs.json` (CI) và bảng lệnh chạy cục bộ trong README mục 6.1. 
+- [x] README: lệnh cài đặt, chạy từng thí nghiệm, nguồn mã, khai báo AI. 
 - [ ] Một người **khác** người viết code chạy lại từ đầu theo README.
 
 ### 4.4 Trình bày
