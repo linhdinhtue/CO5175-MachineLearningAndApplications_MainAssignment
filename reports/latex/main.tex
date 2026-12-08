@@ -530,12 +530,73 @@ Nhóm dùng TreeExplainer interventional/raw cho GBDT và LinearExplainer cho Lo
 \textbf{Tính nhất quán (consistency).} Với cùng một quan sát, dữ liệu nền và cách biểu diễn đặc trưng, xét mức thay đổi đầu ra khi thêm biến $j$ vào một tập biến $S$: $\Delta_j(S)=v_x(S\cup\{j\})-v_x(S)$. Nếu chuyển sang mô hình mới mà $\Delta_j(S)$ tăng hoặc giữ nguyên với \textbf{mọi} tập $S$ chưa chứa $j$, thì giá trị SHAP có dấu của biến đó cũng tăng hoặc giữ nguyên. Điều này xuất phát từ công thức trên: $\phi_j$ là trung bình có trọng số dương của các mức thay đổi ấy \cite[mục 3]{shap}. Trong hồ sơ số 47 ở phần phân tích dự đoán cá nhân, đóng góp của \texttt{capital-gain} khác dấu giữa hồi quy logistic và GBDT. Hai giá trị đó cho biết hai mô hình giải thích dự đoán khác nhau. Để kiểm tra trực tiếp tính nhất quán ở hồ sơ này, cần đối chiếu đóng góp biên trên từng tập $S$. Thí nghiệm của nhóm kiểm tra tính cộng ở từng dự đoán và độ ổn định của thứ hạng qua bootstrap; hai phép kiểm tra này trả lời những câu hỏi riêng.
 
 \section{Thiết lập thực nghiệm và khả năng tái lập}
-\subsection{Dữ liệu, baseline và chống rò rỉ}
+\subsection{Phân tích khám phá dữ liệu}
 Nhóm sử dụng cách chia dữ liệu chính thức của Adult \cite{adult}. Tập huấn luyện có 32.561 hồ sơ, trong đó 7.841 người có thu nhập trên 50.000 USD/năm (24,08\%). Tập kiểm tra có 16.281 hồ sơ, trong đó 3.846 người thuộc nhóm thu nhập này. Trên tập huấn luyện, chỉ cần dự đoán mọi người đều có thu nhập từ 50.000 USD trở xuống thì độ chính xác đã đạt 75,92\%, dù bỏ sót toàn bộ người có thu nhập cao. Vì vậy, nhóm xem xét thêm F1 của lớp thu nhập cao và độ chính xác cân bằng khi đánh giá mô hình.
 
 Phân tích khám phá dữ liệu được thực hiện trên tập huấn luyện trước khi điền giá trị thiếu. Có 2.399 hồ sơ thiếu ít nhất một thông tin. Nghề nghiệp (\texttt{occupation}) và loại hình làm việc (\texttt{workclass}) có tỷ lệ thiếu cao nhất, lần lượt là 5,66\% và 5,64\%; quốc gia xuất xứ (\texttt{native-country}) thiếu ở 1,79\% số hồ sơ. Các nhóm phân loại cũng có quy mô rất khác nhau: riêng khu vực tư nhân chiếm 69,70\% toàn bộ hồ sơ, nên khi so sánh các loại hình làm việc, nhóm cần xét cả số quan sát của từng loại.
 
 Trong các biến số, 91,67\% hồ sơ có lãi vốn bằng 0 và 95,33\% có lỗ vốn bằng 0. Giá trị trung bình của hai biến này vì thế chủ yếu phản ánh một nhóm nhỏ có phát sinh lãi hoặc lỗ. Trong sáu biến số ban đầu, trình độ học vấn (\texttt{education-num}) có tương quan Pearson dương cao nhất với nhãn thu nhập cao ($r=0{,}335$). Hệ số này mô tả mối liên hệ khi xét riêng trình độ học vấn, trước khi tính đến tuổi, nghề nghiệp hay số giờ làm việc.
+
+\begin{table}[H]\centering\small\caption{Tổng quan dữ liệu Adult: kích thước, nhãn, trùng lặp và giá trị thiếu (EDA).}
+\begin{tabularx}{\linewidth}{@{}lrrrrY@{}}\toprule
+Tập & Số dòng & \texttt{<=50K} & \texttt{>50K} & Trùng & Thiếu (\texttt{?}) theo cột\\\midrule
+Train & 32,561 & 24,720 & 7,841 (24,08\%) & 24 & \texttt{workclass} (1,836), \texttt{occupation} (1,843), \texttt{native-country} (583)\\
+Test & 16,281 & 12,435 & 3,846 (23,62\%) & 5 & \texttt{workclass} (963), \texttt{occupation} (966), \texttt{native-country} (274)\\\bottomrule
+\end{tabularx}\end{table}
+\source{results/data_check-1/data_meta.json}
+
+\begin{table}[H]\centering\small\caption{Thống kê mô tả các biến số trên tập huấn luyện ($N=32.561$).}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Biến số & Mean & Std & Min & Median & Q3 (75\%) & Max\\\midrule
+\texttt{age} & 38.58 & 13.64 & 17 & 37 & 48 & 90\\
+\texttt{fnlwgt} (bỏ) & 189,778.37 & 105,549.98 & 12,285 & 178,356 & 237,051 & 1,484,705\\
+\texttt{education-num} & 10.08 & 2.57 & 1 & 10 & 12 & 16\\
+\texttt{capital-gain} & 1,077.65 & 7,385.29 & 0 & 0 & 0 & 99,999\\
+\texttt{capital-loss} & 87.30 & 402.96 & 0 & 0 & 0 & 4,356\\
+\texttt{hours-per-week} & 40.44 & 12.35 & 1 & 40 & 45 & 99\\\bottomrule
+\end{tabular}\end{table}
+\source{results/data_check-1/train_describe.csv}
+
+\begin{table}[H]\centering\footnotesize\caption{Phân bố các biến phân loại trên tập huấn luyện ($N=32.561$).}
+\begin{tabularx}{\linewidth}{@{}lrrY@{}}\toprule
+Biến phân loại & Nhóm & Thiếu (\texttt{?}) & Các nhóm chính (số lượng; tỷ lệ trên $N$)\\\midrule
+\texttt{workclass} & 8 & 1,836 (5,64\%) & \texttt{Private} (22,696; 69,70\%), \texttt{Self-emp-not-inc} (2,541; 7,80\%), \texttt{Local-gov} (2,093; 6,43\%)\\
+\texttt{education} (bỏ) & 16 & 0 & \texttt{HS-grad} (10,501; 32,25\%), \texttt{Some-college} (7,291; 22,39\%), \texttt{Bachelors} (5,355; 16,45\%)\\
+\texttt{marital-status} & 7 & 0 & \texttt{Married-civ-spouse} (14,976; 45,99\%), \texttt{Never-married} (10,683; 32,81\%), \texttt{Divorced} (4,443; 13,65\%)\\
+\texttt{occupation} & 14 & 1,843 (5,66\%) & \texttt{Prof-specialty} (4,140; 12,71\%), \texttt{Craft-repair} (4,099; 12,59\%), \texttt{Exec-managerial} (4,066; 12,49\%)\\
+\texttt{relationship} & 6 & 0 & \texttt{Husband} (13,193; 40,52\%), \texttt{Not-in-family} (8,305; 25,51\%), \texttt{Own-child} (5,068; 15,56\%)\\
+\texttt{race} & 5 & 0 & \texttt{White} (27,816; 85,43\%), \texttt{Black} (3,124; 9,59\%), \texttt{Asian-Pac-Islander} (1,039; 3,19\%)\\
+\texttt{sex} & 2 & 0 & \texttt{Male} (21,790; 66,92\%), \texttt{Female} (10,771; 33,08\%)\\
+\texttt{native-country} & 41 & 583 (1,79\%) & \texttt{United-States} (29,170; 89,59\%), \texttt{Mexico} (643; 1,97\%), \texttt{Philippines} (198; 0,61\%)\\\bottomrule
+\end{tabularx}\end{table}
+\source{results/data_check-1/counts\_*.csv}
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_group_rates.png}
+\captionof{figure}{Tỷ lệ thu nhập $>50\text{K}$ chung và theo giới tính (\texttt{sex}), chủng tộc (\texttt{race}).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_age_distribution.png}
+\captionof{figure}{Phân bố độ tuổi (\texttt{age}) theo hai nhóm thu nhập trên tập huấn luyện.}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_education_rate.png}
+\captionof{figure}{Tỷ lệ thu nhập $>50\text{K}$ theo số năm học (\texttt{education-num}, $r=0{,}335$).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\includegraphics[width=\linewidth]{eda_missing_zeros.png}
+\captionof{figure}{Tỷ lệ giá trị khuyết thiếu (\texttt{?}) và giá trị bằng 0 trên tập huấn luyện.}
+\end{minipage}
+\end{figure}
+\source{results/eda\_tables/eda\_*.png; experiments/data/eda\_tables.py}
+
+\finding{Phân tích dữ liệu cho thấy ba đặc điểm chi phối thiết kế: (1) lệch lớp vừa phải ($\approx 24\%$ dương) nên cần Stratified CV và ROC-AUC/AP/F1; (2) biến số lệch phải mạnh (\texttt{capital-gain}/\texttt{loss}) đòi hỏi chuẩn hóa cho Logistic và gợi ý khả năng các phương pháp phi tuyến sẽ cho kết quả tốt hơn (GBDT/EBM); (3) chênh lệch quy mô nhóm (\texttt{sex}: 66,92\% Male; \texttt{race}: 85,43\% White).}
+
+\subsection{Tiền xử lý, baseline và chống rò rỉ}
 
 Khi xây dựng mô hình, nhóm bỏ trọng số khảo sát (\texttt{fnlwgt}) và cột học vấn dạng phân loại (\texttt{education}), giữ lại \texttt{education-num}. Quy trình tiền xử lý điền giá trị thiếu bằng trung vị đối với biến số và bằng giá trị phổ biến nhất đối với biến phân loại, sau đó mã hóa các nhóm bằng one-hot. Riêng hồi quy logistic có thêm bước chuẩn hóa biến số. Trong kiểm định chéo, mỗi bước tiền xử lý chỉ học từ phần dữ liệu dùng để huấn luyện của lượt đó. Nhóm giữ lại các bản ghi trùng (24 ở tập huấn luyện, 5 ở tập kiểm tra); nếu các bản ghi giống nhau nằm ở hai phần khác nhau của kiểm định chéo, điểm đánh giá có thể lạc quan hơn thực tế.
 
