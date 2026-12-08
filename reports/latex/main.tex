@@ -273,6 +273,49 @@ Với GBDT, base rate Female/Male là 10.88\%/29.98\%; TPR là 58.64\%/65.88\%. 
 
 \textbf{Mô hình thưa hơn có giúp việc diễn giải đáng tin cậy hơn?} Ở thí nghiệm giữ cố định C=1, L1 còn 63 hệ số hoạt động, Elastic Net còn 66 và L2 có 81. Chênh lệch ROC-AUC lớn nhất chỉ khoảng 0.000026. Như vậy, L1 làm giảm số hệ số cần xem xét mà vẫn giữ ROC-AUC gần với L2 trên tập kiểm tra này. Độ thưa và độ ổn định là hai câu hỏi riêng. Ở phân tích bootstrap với cấu hình đã tinh chỉnh, cả Elastic Net và GBDT đều xếp tình trạng hôn nhân ở vị trí đầu trong 30 lần lấy mẫu lại, trong khi thứ hạng của một số biến khác dao động (phần phân tích độ ổn định). Thí nghiệm đo độ ổn định của thứ hạng toàn cục; khả năng người đọc hiểu một dự đoán cá nhân vẫn là câu hỏi mở.
 
+\section{Nghiên cứu mở rộng: GBDT Ablation và Mean SHAP trên dữ liệu RealEstate}
+Nhằm kiểm tra khả năng tổng quát hóa của quy trình GBDT + SHAP trên một bài toán hồi quy thực tế khác, nhóm thực hiện thêm nghiên cứu cắt giảm (\textit{ablation study}) trên tập dữ liệu tin đăng bất động sản Việt Nam (\texttt{data/raw/realestate.data}, 10.000 bản ghi NDJSON). Sau khi lọc các tin có giá hợp lệ bằng VND trong khoảng $[10^8, 10^{12}]$ và tọa độ tại Việt Nam, tập dữ liệu sạch gồm 8.827 mẫu (chia 80/20: 7.061 train, 1.766 test), dự đoán $\log_{10}(\text{listPrice})$ bằng \texttt{GradientBoostingRegressor} qua 10 thuộc tính bất động sản (\texttt{lotSizeArea}, \texttt{buildingArea}, \texttt{bedrooms}, \texttt{bathrooms}, \texttt{stories}, \texttt{latitude}, \texttt{longitude}, \texttt{propertySubType}, \texttt{city}, \texttt{district}).
+
+\begin{table}[H]\centering\small\caption{Kết quả GBDT Ablation Study trên tập kiểm tra RealEstate ($N_{\text{test}}=1.766$, \texttt{learning\_rate=0.1}).}
+\begin{tabular}{@{}rrrrrrrc@{}}\toprule
+\texttt{n\_estimators} & \texttt{max\_depth} & $R^2 \uparrow$ & $\text{RMSE}_{\log_{10}} \downarrow$ & $\text{MAE}_{\log_{10}} \downarrow$ & Nút & Lá & Fit (s)\\\midrule
+50 & 3 & 0.4444 & 0.1949 & 0.1236 & 750 & 400 & 2.01\\
+100 & 3 & 0.4776 & 0.1890 & 0.1197 & 1,466 & 783 & 2.61\\
+200 & 3 & 0.4981 & 0.1853 & 0.1168 & 2,864 & 1,532 & 4.93\\
+200 & 2 & 0.4756 & 0.1894 & 0.1201 & 1,386 & 793 & 2.36\\
+\textbf{200} & \textbf{4} & \textbf{0.5056} & \textbf{0.1839} & \textbf{0.1144} & 5,596 & 2,898 & 4.50\\
+200 & 5 & 0.5030 & 0.1844 & 0.1148 & 10,038 & 5,119 & 8.73\\\bottomrule
+\end{tabular}\end{table}
+\source{results/realestate\_gbdt/ablation\_results.csv; experiments/modeling/realestate\_gbdt.py}
+
+Cấu hình \texttt{n\_estimators=200, max\_depth=4} đạt $R^2$ cao nhất ($0{,}5056$), trong khi tăng độ sâu lên 5 làm số nút tăng gần gấp đôi (10.038 nút) nhưng $R^2$ giảm nhẹ ($0{,}5030$) do dấu hiệu quá khớp. Trên mô hình tốt nhất này, nhóm tính giá trị Mean $|\text{SHAP}|$ cho 200 mẫu kiểm tra ngẫu nhiên (gom các cột one-hot về thuộc tính gốc).
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.46\linewidth}\centering
+\small
+\begin{tabular}{@{}clr@{}}\toprule
+Hạng & Thuộc tính & Mean $|\text{SHAP}|$\\\midrule
+1 & \texttt{lotSizeArea} & 0.0545\\
+2 & \texttt{latitude} & 0.0427\\
+3 & \texttt{longitude} & 0.0390\\
+4 & \texttt{bedrooms} & 0.0386\\
+5 & \texttt{stories} & 0.0282\\
+6 & \texttt{buildingArea} & 0.0225\\
+7 & \texttt{bathrooms} & 0.0188\\
+8 & \texttt{district} & 0.0060\\
+9 & \texttt{propertySubType} & 0.0057\\
+10 & \texttt{city} & 0.0002\\\bottomrule
+\end{tabular}
+\captionof{table}{Mean $|\text{SHAP}|$ các thuộc tính RealEstate.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.51\linewidth}\centering
+\includegraphics[width=\linewidth]{mean_shap_realestate.png}
+\captionof{figure}{Độ quan trọng Mean $|\text{SHAP}|$ của GBDT trên RealEstate.}
+\end{minipage}
+\end{figure}
+\source{results/realestate\_gbdt/mean\_shap.csv; mean\_shap\_realestate.png}
+\finding{Trên dữ liệu bất động sản, diện tích đất (\texttt{lotSizeArea}) và tọa độ địa lý (\texttt{latitude}, \texttt{longitude}) chi phối mạnh nhất dự đoán giá của GBDT, tiếp theo là quy mô công trình (\texttt{bedrooms}, \texttt{stories}, \texttt{buildingArea}).}
+
 \section{Kết luận và giới hạn}
 Trên tập kiểm tra Adult, GBDT đạt hiệu năng dự đoán cao nhất trong nhóm mô hình có cùng ngân sách tinh chỉnh (RQ1). Với hồi quy logistic, thay dạng điều chuẩn tại C=1 ảnh hưởng rõ nhất đến số hệ số hoạt động (RQ2). Khi giải thích dự đoán, hai mô hình cùng xếp tình trạng hôn nhân ở vị trí đầu nhưng phân bổ đóng góp khác nhau cho một số đặc trưng, trong đó có tuổi (RQ3). EBM cho thấy một mô hình có thể biểu diễn quan hệ phi tuyến bằng các hàm một biến và vẫn đạt ROC-AUC gần GBDT. Ở ngưỡng 0.5, chênh lệch tỷ lệ dương tính đúng giữa các nhóm giới tính vẫn xuất hiện ở cả ba mô hình trong phần phân tích theo nhóm (RQ4).
 

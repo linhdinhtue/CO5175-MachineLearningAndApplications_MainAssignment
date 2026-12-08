@@ -19,6 +19,31 @@ Khi chạy lại, nhóm giữ nguyên các kết quả gốc trong `results/*-<r
 
 **Cập nhật báo cáo 07/12/2026:** nguồn LaTeX xưng “nhóm”, trình bày quá trình thực nghiệm lại và đối chiếu kết quả theo Topic 1. Phần Adult là thực nghiệm ứng dụng; phần tái hiện bài báo SHAP có phạm vi và điều chỉnh riêng. ZIP đã đồng bộ với nguồn. Lần này chỉ cập nhật nguồn, không biên dịch PDF; các PDF có sẵn chưa phản ánh toàn bộ thay đổi mới. Phần việc chưa xác nhận và tỷ lệ đóng góp vẫn được ghi rõ trong phụ lục.
 
+## Nghiên cứu mở rộng trên dữ liệu RealEstate (GBDT + Mean |SHAP|)
+
+Thí nghiệm mở rộng trên tập tin đăng bất động sản (`8,827` mẫu hợp lệ sau lọc giá VND trong $[10^8, 10^{12}]$; chia `7,061` train / `1,766` test) dự đoán $\log_{10}(\text{listPrice})$ bằng `GradientBoostingRegressor` (`learning_rate=0.1`):
+
+| `n_estimators` | `max_depth` | $R^2$ | $\text{RMSE}_{\log_{10}}$ | $\text{MAE}_{\log_{10}}$ | Số nút / lá | Fit (s) |
+| ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| 50 | 3 | 0.4444 | 0.1949 | 0.1236 | 750 / 400 | 2.01 |
+| 100 | 3 | 0.4776 | 0.1890 | 0.1197 | 1,466 / 783 | 2.61 |
+| 200 | 3 | 0.4981 | 0.1853 | 0.1168 | 2,864 / 1,532 | 4.93 |
+| 200 | 2 | 0.4756 | 0.1894 | 0.1201 | 1,386 / 793 | 2.36 |
+| **200** | **4** | **0.5056** | **0.1839** | **0.1144** | 5,596 / 2,898 | 4.50 |
+| 200 | 5 | 0.5030 | 0.1844 | 0.1148 | 10,038 / 5,119 | 8.73 |
+
+Trên mô hình tốt nhất (`n_estimators=200, max_depth=4`), giá trị **Mean |SHAP|** (200 mẫu test, gom one-hot theo thuộc tính gốc) cho thấy diện tích đất và tọa độ địa lý chi phối mạnh nhất:
+
+| Hạng | Thuộc tính | Mean \|SHAP\| | Hạng | Thuộc tính | Mean \|SHAP\| |
+| ---: | --- | ---: | ---: | --- | ---: |
+| 1 | `lotSizeArea` | 0.0545 | 6 | `buildingArea` | 0.0225 |
+| 2 | `latitude` | 0.0427 | 7 | `bathrooms` | 0.0188 |
+| 3 | `longitude` | 0.0390 | 8 | `district` | 0.0060 |
+| 4 | `bedrooms` | 0.0386 | 9 | `propertySubType` | 0.0057 |
+| 5 | `stories` | 0.0282 | 10 | `city` | 0.0002 |
+
+Nguồn chi tiết: [realestate_gbdt.py](experiments/modeling/realestate_gbdt.py), [ablation_results.csv](results/realestate_gbdt/ablation_results.csv), [mean_shap.csv](results/realestate_gbdt/mean_shap.csv).
+
 ## Đề cương và quy trình thực nghiệm
 
 **Học phần:** Machine Learning and Applications · **Chủ đề:** Topic 1
@@ -126,6 +151,7 @@ Nếu đã có môi trường Conda của dự án, chạy `conda activate ml_as
 | Tái hiện paper | `python -m experiments.reproduction.reproduce_shap --config configs/reproduction/reproduce_shap_v2.json` | Figure 3 và Figure 4 của Lundberg & Lee (2017) |
 | Ổn định giải thích | `python -m experiments.explainability.stability --config configs/explainability/stability.json` | Bootstrap 30 lần trên train |
 | Phân tích bổ sung | `python -m experiments.analysis.supplementary --config configs/analysis/analysis.json` | KTC bootstrap test, fairness, dependence plot |
+| RealEstate (mở rộng) | `python -m experiments.modeling.realestate_gbdt` | Ablation GBDT và Mean \|SHAP\| trên `realestate.data` |
 
 **Chạy trên GitHub Actions** (cách nhóm đã dùng, runner Ubuntu 4 CPU): workflow `.github/workflows/run-experiment.yml` có trigger trên nhánh `Thuy-branch`, nhưng `configs/ci_runs.json` hiện có `runs: []`, nên không có job thí nghiệm khi push. Muốn chạy cần điền danh sách task/config hoặc dùng workflow_dispatch khi workflow khả dụng trên nhánh mặc định. Không tự sửa danh sách CI chỉ để chạy cục bộ. Bộ chạy cục bộ mới dùng `configs/suites.json`. Toàn bộ thí nghiệm có thể mất vài giờ tùy máy.
 
