@@ -2,7 +2,7 @@
 
 > Trạng thái (cập nhật 2026-11-19): đã có kết quả thực nghiệm đầy đủ cho baseline, tuning, ablation, SHAP, tái hiện paper (Figure 3–4) và 3 hướng bonus. Mọi số liệu ghi kèm tên artifact GitHub Actions làm nguồn. Phần phương pháp ở mục 1–2 là thiết kế viết trước khi chạy.
 
-Tài liệu triển khai phần phân tích của [proposal](../README.md), bám mục 4.1–4.4 trong `00_ML-Assignment-Topics.pdf`. Mục tiêu là trả lời ba câu hỏi về hiệu năng, ảnh hưởng của regularization và giá trị/giới hạn của giải thích.
+Nhóm dùng các kết quả đã lưu và nhật ký chạy lại để tổng hợp phần phân tích theo [đề cương](../README.md), bám mục 4.1–4.4 trong `00_ML-Assignment-Topics.pdf`. Khi đọc lại thí nghiệm, nhóm tập trung vào hiệu năng, ảnh hưởng của điều chuẩn và giá trị cũng như giới hạn của lời giải thích.
 
 ## 1. Phân tích phương pháp
 
@@ -20,15 +20,15 @@ Tính cộng tính giúp kiểm tra mô hình dễ hơn, nhưng cũng giới h�
 
 ### 1.2. Regularization thay đổi điều gì?
 
-L1 có thể tạo nghiệm thưa; L2 co hệ số; Elastic Net kết hợp hai dạng phạt. Cần xem đồng thời hiệu năng, số hệ số khác 0 và sự thay đổi hệ số giữa seed. Không mặc định ít hệ số đồng nghĩa giải thích tốt hơn: các biến tương quan có thể thay thế nhau, làm đặc trưng được chọn thay đổi dù hiệu năng tương tự. Công thức và phạm vi tuning nằm trong proposal; tài liệu triển khai tham khảo [scikit-learn](https://scikit-learn.org/stable/modules/linear_model.html).
+L1 có thể tạo nghiệm thưa; L2 co hệ số; Elastic Net kết hợp hai dạng phạt. Khi đối chiếu kết quả, nhóm xem đồng thời hiệu năng, số hệ số khác 0 và mức thay đổi hệ số giữa các seed. Không mặc định ít hệ số đồng nghĩa giải thích tốt hơn: các biến tương quan có thể thay thế nhau, làm đặc trưng được chọn thay đổi dù hiệu năng tương tự. Công thức và phạm vi tuning nằm trong proposal; tài liệu triển khai tham khảo [scikit-learn](https://scikit-learn.org/stable/modules/linear_model.html).
 
 ### 1.3. Giải thích nội tại và giải thích hậu nghiệm
 
-Logistic Regression cho phép đọc trực tiếp cấu trúc dự đoán. GBDT kết hợp nhiều cây; attribution hậu nghiệm giúp khảo sát một dự đoán nhưng không biến toàn bộ mô hình thành một quy tắc đơn giản. Cần phân biệt khả năng đọc mô hình, độ trung thực của attribution đối với đầu ra và mức hữu ích đối với người đọc. Chưa có khảo sát người dùng thì không kết luận phương pháp nào “dễ hiểu hơn” bằng bằng chứng thực nghiệm.
+Logistic Regression cho phép đọc trực tiếp cấu trúc dự đoán. GBDT kết hợp nhiều cây; attribution hậu nghiệm giúp khảo sát một dự đoán nhưng không biến toàn bộ mô hình thành một quy tắc đơn giản. Nhóm phân biệt việc đọc được cấu trúc mô hình, mức khớp giữa đóng góp giải thích và đầu ra, cùng mức hữu ích của lời giải thích đối với người đọc. Chưa có khảo sát người dùng thì không kết luận phương pháp nào “dễ hiểu hơn” bằng bằng chứng thực nghiệm.
 
 ## 2. Điều kiện để so sánh có ý nghĩa
 
-Trước khi điền bảng kết quả, xác nhận:
+Khi tổng hợp bảng kết quả, nhóm dùng các điểm sau để đối chiếu thiết lập và nhật ký. Đây cũng là các điều kiện cần giữ khi chạy lại:
 
 - Tệp train/test, checksum, số mẫu, tỷ lệ lớp và xử lý trùng lặp đã được lưu; test không tham gia lựa chọn mô hình.
 - Imputation, encoding và scaling nằm trong pipeline từng CV fold. Lưu danh sách đặc trưng sau biến đổi và nhóm tham chiếu.
@@ -59,7 +59,7 @@ ROC-AUC trên tập kiểm tra của mô hình cơ sở dao động rất ít gi
 
 ### 3.1. Bảng kết quả chính
 
-Mỗi ô metric sẽ là mean ± sample std trên ba seed. Baseline `C=1` được báo cáo riêng trong báo cáo tiến độ; bảng dưới dành cho các mô hình đã tuning.
+Nhóm trình bày mỗi chỉ số bằng trung bình ± độ lệch chuẩn mẫu trên ba seed. Baseline `C=1` được báo cáo riêng trong báo cáo tiến độ; bảng dưới dành cho các mô hình đã tuning.
 
 | Mô hình | ROC-AUC ↑ | AP ↑ | F1 ↑ | Balanced accuracy ↑ | Accuracy ↑ | Log-loss ↓ |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ Nguồn: artifact `tuning_logistic_l1-3`, `tuning_logistic_l2-3`, `tuning_logist
 
 Không có lần fit lỗi, không có convergence warning khi refit, không mô hình nào chạm `max_iter`. Thời gian tuning là wall-clock với `n_jobs=-1` trên runner GitHub 4 CPU.
 
-**Nhận xét sơ bộ (RQ1, RQ2):**
+**Nhận xét ban đầu của nhóm (RQ1, RQ2):**
 
 - GBDT hơn mọi biến thể Logistic một cách nhất quán trên cả 3 seed và 6 metric: ΔROC-AUC ≈ +0.024, ΔAP ≈ +0.067, ΔF1 ≈ +0.051, Δlog-loss ≈ −0.042. Confusion matrix test: GBDT giảm FN từ ~1 555 xuống 1 355 và FP từ ~849 xuống 712. Khoảng cách này lớn hơn nhiều so với std giữa các fold CV (≈ 0.002–0.003).
 - Ba biến thể Logistic gần như trùng nhau về hiệu năng (chênh ROC-AUC < 0.0003). CV ROC-AUC của L1 phẳng trong khoảng `C` ∈ [0.19, 100] (0.9048–0.9051), nên regularization ở mức vừa phải chủ yếu ảnh hưởng đến độ thưa, không đến hiệu năng.
@@ -96,13 +96,13 @@ Với metric \(m_s\) ở seed \(s\):
 s_m=\sqrt{\frac{\sum_{s=1}^{3}(m_s-\bar m)^2}{2}}.
 \]
 
-Báo cáo thêm \(\Delta_s=m_{GBDT,s}-m_{Logistic,s}\) cho từng biến thể Logistic. Nếu muốn gọi một biến thể là “Logistic tốt nhất”, phải chọn bằng validation, không chọn từ test. Diễn giải đồng thời hướng chênh lệch, độ lớn và tính nhất quán qua seed. Mean ± std với ba seed không tự tạo ra kiểm định ý nghĩa thống kê; hai dải std chồng lấn hoặc không chồng lấn không đủ để kết luận có/không có khác biệt.
+Khi so sánh từng biến thể Logistic, nhóm xét thêm \(\Delta_s=m_{GBDT,s}-m_{Logistic,s}\). Nhóm chỉ dùng kết quả validation để chọn biến thể Logistic đại diện, không chọn từ điểm test. Nhóm đọc đồng thời hướng chênh lệch, độ lớn và tính nhất quán qua seed. Mean ± std với ba seed không tự tạo ra kiểm định ý nghĩa thống kê; hai dải std chồng lấn hoặc không chồng lấn không đủ để kết luận có/không có khác biệt.
 
-Accuracy mô tả tỷ lệ dự đoán đúng nhưng có thể che khuất sai số lớp thiểu số. ROC-AUC đánh giá thứ hạng; AP bổ sung góc nhìn precision–recall; F1 phụ thuộc ngưỡng; log-loss đánh giá chất lượng xác suất dự đoán. Nếu các metric không thống nhất, thảo luận theo mục đích sử dụng thay vì chỉ chọn metric có lợi.
+Accuracy mô tả tỷ lệ dự đoán đúng nhưng có thể che khuất sai số lớp thiểu số. ROC-AUC đánh giá thứ hạng; AP bổ sung góc nhìn precision–recall; F1 phụ thuộc ngưỡng; log-loss đánh giá chất lượng xác suất dự đoán. Khi các chỉ số cho nhận xét khác nhau, nhóm đối chiếu với mục đích đánh giá và trình bày cả điểm thuận lợi lẫn hạn chế.
 
 ### 3.2. Sai số cục bộ
 
-Lưu confusion matrix, precision/recall từng lớp và ID quan sát. Với mỗi mô hình, chọn tối đa một TP, TN, FP, FN bằng quy tắc cố định: ID nhỏ nhất trong mỗi nhóm ở seed 42; nếu nhóm rỗng thì ghi rõ. Phân tích các trường hợp này mang tính minh họa, không đại diện cho toàn bộ test. Bổ sung các quan sát mà Logistic và GBDT dự đoán khác nhau để khảo sát giả thuyết về tương tác/phi tuyến.
+Khi đọc các ca dự đoán, nhóm đối chiếu ma trận nhầm lẫn, precision/recall từng lớp và ID quan sát. Với mỗi mô hình, chọn tối đa một TP, TN, FP, FN bằng quy tắc cố định: ID nhỏ nhất trong mỗi nhóm ở seed 42; nếu nhóm rỗng thì ghi rõ. Phân tích các trường hợp này mang tính minh họa, không đại diện cho toàn bộ test. Bổ sung các quan sát mà Logistic và GBDT dự đoán khác nhau để khảo sát giả thuyết về tương tác/phi tuyến.
 
 **Kết quả (artifact `explain-4`, seed 42; GBDT 200/0.1/4 và Elastic Net `C`=1, `l1_ratio`=0.8):** theo quy tắc ID nhỏ nhất, hai mô hình chọn trùng dòng: TN = dòng 0, FN = dòng 2, TP = dòng 3, FP = dòng 11. Các dòng bất đồng:
 
@@ -119,7 +119,7 @@ Dòng 14 và 47 cho thấy `capital-gain` là nguồn bất đồng chính: Logi
 
 ### 4.1. Hệ số hồi quy và cách diễn giải
 
-Xuất tên biến sau encoding, đơn vị/nhóm tham chiếu, hệ số từng seed, odds ratio, tỷ lệ được chọn và tỷ lệ cùng dấu. Dùng ngưỡng \(|\beta|>10^{-6}\) để đếm hệ số hoạt động. Tách biến số và biến dummy khi so sánh độ lớn; không xem hệ số lớn nhất là đặc trưng quan trọng nhất một cách tự động. Hệ số có regularization không đi kèm suy luận p-value cổ điển nếu chưa có phương pháp phù hợp.
+Để đọc hệ số, nhóm dùng tên biến sau mã hóa, đơn vị hoặc nhóm tham chiếu, hệ số từng seed, tỷ số odds, tỷ lệ được chọn và tỷ lệ cùng dấu. Nhóm dùng ngưỡng \(|\beta|>10^{-6}\) để đếm hệ số hoạt động. Tách biến số và biến dummy khi so sánh độ lớn; không xem hệ số lớn nhất là đặc trưng quan trọng nhất một cách tự động. Hệ số có regularization không đi kèm suy luận p-value cổ điển nếu chưa có phương pháp phù hợp.
 
 **Độ ổn định qua 3 seed (từ `features_seed*.csv` của các artifact tuning):**
 
@@ -140,11 +140,11 @@ $$
 f(x)\approx\phi_0+\sum_j\phi_j(x).
 $$
 
-Lưu rõ \(f\) là raw score hay xác suất, lớp đang giải thích, background và sai số số học. Không cộng attribution trong log-odds rồi diễn giải trực tiếp thành phần trăm xác suất. Thiết lập dự kiến là TreeExplainer với 100 mẫu background từ train, `feature_perturbation="interventional"`, giải thích raw output; kiểm tra API/đầu ra trên phiên bản đã cài. Cách xử lý biến phụ thuộc và lựa chọn đầu ra là thành phần của định nghĩa lời giải thích, xem [TreeExplainer](https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html).
+Khi đọc lời giải thích, nhóm ghi rõ \(f\) là điểm số thô hay xác suất, lớp đang giải thích, dữ liệu nền và sai số số học. Không cộng attribution trong log-odds rồi diễn giải trực tiếp thành phần trăm xác suất. Trong kế hoạch ban đầu, nhóm dự kiến dùng TreeExplainer với 100 mẫu background từ train, `feature_perturbation="interventional"`, giải thích raw output; kiểm tra API/đầu ra trên phiên bản đã cài. Cách xử lý biến phụ thuộc và lựa chọn đầu ra là thành phần của định nghĩa lời giải thích, xem [TreeExplainer](https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html).
 
 Trên tối đa 500 mẫu test cố định, vẽ beeswarm và bar plot mean absolute SHAP; waterfall cho các trường hợp ở mục 3.2. Mẫu dùng giải thích phải lưu ID và phân bố nhãn. Mean absolute SHAP cho biết độ lớn đóng góp trung bình, không biểu thị dấu ảnh hưởng.
 
-Để báo cáo theo biến gốc, cộng SHAP của các cột one-hot thuộc cùng biến cho từng quan sát rồi mới lấy trung bình trị tuyệt đối. Lưu cả attribution chưa gộp; đây là phép tổng hợp để báo cáo, không mặc định tương đương với việc tính Shapley lại trên một trò chơi có biến được gộp. Không so sánh trực tiếp trị tuyệt đối hệ số Logistic với trị tuyệt đối SHAP vì chúng khác định nghĩa và đơn vị.
+Để trình bày theo biến gốc, nhóm cộng SHAP của các cột one-hot thuộc cùng biến cho từng quan sát rồi mới lấy trung bình trị tuyệt đối. Lưu cả attribution chưa gộp; đây là phép tổng hợp để báo cáo, không mặc định tương đương với việc tính Shapley lại trên một trò chơi có biến được gộp. Không so sánh trực tiếp trị tuyệt đối hệ số Logistic với trị tuyệt đối SHAP vì chúng khác định nghĩa và đơn vị.
 
 **Kết quả đo (artifact `explain-4`):** background 100 dòng train, 500 dòng test ngẫu nhiên (388 âm / 112 dương), seed 42; giải thích raw log-odds của lớp `>50K`. ID background/mẫu lưu trong `explain_meta.json`.
 
@@ -166,14 +166,14 @@ Trên tối đa 500 mẫu test cố định, vẽ beeswarm và bar plot mean abs
 | race | 0.042 | 11 | 0.053 | 11 |
 | native-country | 0.030 | 12 | 0.052 | 12 |
 
-Nhận xét (RQ3):
+Qua các kết quả này, nhóm ghi nhận (RQ3):
 
 - Hai mô hình đồng thuận về biến quan trọng nhất (`marital-status`) và 4 biến ít quan trọng nhất. Khác biệt lớn nhất: GBDT dựa vào `age` nhiều hơn (hạng 2 so với 7) — beeswarm cho thấy ảnh hưởng của tuổi không đơn điệu, điều mà một hệ số tuyến tính không biểu diễn được. Logistic dựa vào `sex` và `relationship` nhiều hơn.
 - Gom theo biến gốc có thể làm giảm độ lớn: với Logistic, `workclass_Private` riêng lẻ có mean |SHAP| 0.203 nhưng cả nhóm `workclass` chỉ 0.086, vì đóng góp của các dummy trong cùng một dòng triệt tiêu nhau. Với Logistic + one-hot có nhóm tham chiếu, SHAP của dummy là \(\beta_j(x_j-\bar x_j^{bg})\), nên phụ thuộc vào phân bố background chứ không chỉ vào hệ số.
 - `capital-gain` có phân bố SHAP rất lệch ở GBDT (đa số ≈ −0.4, một số ít lên tới +6): mean |SHAP| được quyết định bởi số ít quan sát có capital-gain cao.
 - Hình: `plots/beeswarm_*.png`, `plots/bar_*.png`, `plots/bar_grouped_*.png`, `plots/waterfall_*.png` trong artifact.
 
-Khi hệ số và SHAP ưu tiên các biến khác nhau, kiểm tra scaling, tương quan, nhóm tham chiếu, phân bố dữ liệu và khả năng phi tuyến. Sự khác nhau không tự chứng minh một phương pháp giải thích sai.
+Khi hệ số và SHAP ưu tiên các biến khác nhau, nhóm đối chiếu cách chuẩn hóa, tương quan, nhóm tham chiếu, phân bố dữ liệu và khả năng phi tuyến. Sự khác nhau không tự chứng minh một phương pháp giải thích sai.
 
 ## 5. Ablation và đánh đổi hiệu năng–diễn giải
 
@@ -319,7 +319,7 @@ Bootstrap 30 lần trên train, giữ cố định siêu tham số (GBDT 200/0.1
 
 **Hạn chế:** một dataset; test cố định; std qua seed gần 0 vì mô hình gần như tất định (đã bổ sung bootstrap train/test); ngân sách tuning tính bằng số cấu hình, không bằng thời gian, và EBM không tuning; lưới GBDT mở rộng và thiết lập tái hiện lần 2 được thêm sau khi xem kết quả; SHAP giả định đặc trưng độc lập và phụ thuộc background; độ thưa không phải thước đo đầy đủ của khả năng hiểu; chưa có thực nghiệm người dùng hoặc bằng chứng nhân quả.
 
-**Kết luận theo RQ:**
+**Kết luận của nhóm theo từng câu hỏi thực nghiệm:**
 
 - **RQ1.** GBDT đạt ROC-AUC trung bình cao hơn các biến thể hồi quy logistic. Riêng cặp GBDT và Elastic Net ở seed 42 có chênh lệch ROC-AUC +0.0236 với khoảng bootstrap 95% [0.0212, 0.0261].
 - **RQ2.** Khi giữ C=1, L1, Elastic Net và L2 lần lượt có 63, 66 và 81 hệ số hoạt động. Chênh lệch ROC-AUC lớn nhất giữa ba cấu hình chỉ khoảng 0.000026.
@@ -328,6 +328,6 @@ Bootstrap 30 lần trên train, giữ cố định siêu tham số (GBDT 200/0.1
 
 ## 8. Dữ liệu kiểm chứng và khai báo sử dụng AI
 
-Các artifact trong `results/*-<run-number>/` đã có metric theo seed, dự đoán test, CV results, config, metadata máy, bảng hệ số, SHAP values/ID/background, ablation và figures. Chạy `python -m reports.build_evidence` để kiểm tra metric từ dự đoán và sinh bảng kèm hash. Kết quả tái hiện sau refactor lưu riêng ở `results/reproductions/`; xem `docs/refactor_validation.md`. Không gọi artifact kế thừa là kết quả tự chạy mới.
+Các artifact trong `results/*-<run-number>/` đã có metric theo seed, dự đoán test, CV results, config, metadata máy, bảng hệ số, SHAP values/ID/background, ablation và figures. Chạy `python -m reports.build_evidence` để kiểm tra metric từ dự đoán và sinh bảng kèm hash. Kết quả tái hiện sau refactor lưu riêng ở `results/reproductions/`; xem `docs/refactor_validation.md`. Nhóm phân biệt rõ kết quả kế thừa với kết quả của các lần tự chạy lại.
 
 Nhóm dùng OpenAI Codex để xây dựng khung thảo luận và biên tập tài liệu phân tích. Phụ lục B của [báo cáo cuối kỳ](../reports/final_report.md) ghi đầy đủ các công cụ đã sử dụng trong dự án.

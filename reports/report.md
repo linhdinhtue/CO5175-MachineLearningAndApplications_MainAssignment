@@ -3,7 +3,7 @@
 **Học phần:** Machine Learning and Applications — Topic 1.  
 **Nhóm:** Đinh Trương Tuệ Linh (2570441), Đinh Thị Thu Thủy (2570508), Hứa Phước Trường (2580869).
 
-Nhóm đối chiếu các chỉ số trong báo cáo với kết quả tính từ các tệp dự đoán đã lưu. Các lần chạy lại được ghi riêng để so sánh với kết quả ban đầu.
+Nhóm tiếp nhận mã và kết quả thực nghiệm ban đầu để chạy lại, kiểm tra và tổng hợp báo cáo. Nhóm đối chiếu các chỉ số với tệp dự đoán đã lưu, đồng thời ghi riêng phạm vi và kết quả của từng lần chạy lại. Những phần chưa chạy lại đầy đủ vẫn được nêu rõ.
 
 ## Tóm tắt
 
@@ -13,9 +13,9 @@ Trên bộ dữ liệu Adult, nhóm so sánh ba biến thể hồi quy logistic 
 
 ### 1.1. Bài toán và động cơ
 
-Dữ liệu Adult được dùng để dự đoán nhãn thu nhập `>50K` từ các đặc trưng nhân khẩu học và công việc. Đây là phân loại nhị phân, phù hợp với Logistic Regression được nêu trong Topic 1. Mục tiêu học thuật không chỉ là tối đa hóa accuracy: nhóm khảo sát mô hình sử dụng đặc trưng nào, vì sao các mô hình khác nhau và khi nào lời giải thích có thể thiếu ổn định. Dataset không được coi là bằng chứng cho khả năng triển khai quyết định đối với con người ngoài thực tế.
+Nhóm dùng dữ liệu Adult để dự đoán nhãn thu nhập `>50K` từ các đặc trưng nhân khẩu học và công việc. Đây là phân loại nhị phân, phù hợp với Logistic Regression được nêu trong Topic 1. Mục tiêu học thuật không chỉ là tối đa hóa accuracy: nhóm khảo sát mô hình sử dụng đặc trưng nào, vì sao các mô hình khác nhau và khi nào lời giải thích có thể thiếu ổn định. Nhóm giới hạn kết luận trong bài toán thực nghiệm trên Adult, chưa dùng kết quả này làm căn cứ triển khai các quyết định đối với con người ngoài thực tế.
 
-### 1.2. Các hướng tiếp cận và câu hỏi nghiên cứu
+### 1.2. Các hướng tiếp cận và câu hỏi thực nghiệm
 
 | Hướng | Ưu điểm | Giới hạn |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ $$
 
 L1 ứng với $\alpha=1$, L2 ứng với $\alpha=0$, Elastic Net dùng giá trị trung gian; intercept không bị phạt. SAGA tối ưu mục tiêu bằng cập nhật gradient có giảm phương sai, xử lý thành phần L1 bằng bước proximal. `C` nhỏ làm regularization mạnh hơn; khi đối chiếu $\lambda$ cần giữ đúng cách chuẩn hóa loss của thư viện [3], không mặc định mọi biểu thức phần mềm đều dùng $\lambda=1/C$.
 
-Hệ số biến số được đọc theo một độ lệch chuẩn train. Hệ số one-hot được đọc so với nhóm tham chiếu. Khi các biến khác giữ nguyên, odds nhân với $\exp(\beta_j)$ khi biến tăng một đơn vị. Đây là quan hệ trong mô hình, không phải kết luận nhân quả. Hệ số lớn không tự đồng nghĩa tầm quan trọng dự đoán lớn nếu đơn vị/phân bố biến khác nhau.
+Nhóm đọc hệ số biến số theo một độ lệch chuẩn của tập huấn luyện và hệ số one-hot so với nhóm tham chiếu. Khi các biến khác giữ nguyên, odds nhân với $\exp(\beta_j)$ khi biến tăng một đơn vị. Đây là quan hệ trong mô hình, không phải kết luận nhân quả. Hệ số lớn không tự đồng nghĩa tầm quan trọng dự đoán lớn nếu đơn vị/phân bố biến khác nhau.
 
 ### 2.2. GBDT
 
@@ -46,11 +46,11 @@ GBDT xây dựng hàm điểm $F_T(x)=F_0+\eta\sum_{t=1}^{T}h_t(x)$; các cây �
 
 ### 2.3. SHAP và tái hiện
 
-SHAP biểu diễn một dự đoán thành giá trị nền và tổng attribution. Nhóm giải thích GBDT/Logistic trên thang raw log-odds, kiểm tra sai số cộng tính và tổng hợp các cột one-hot theo biến gốc. Thí nghiệm paper gồm Figure 3 trên cây tổng hợp và Figure 4 trên hai trò chơi nhỏ. Cách tạo dữ liệu, reference và cách phân chia ngân sách sampling phải ghi riêng vì không đồng nhất hoàn toàn với paper [1]. Tổng attribution đúng không tự chứng minh mô hình dự đoán đúng hoặc lời giải thích mang ý nghĩa nhân quả.
+SHAP biểu diễn một dự đoán thành giá trị nền và tổng attribution. Nhóm giải thích GBDT/Logistic trên thang raw log-odds, kiểm tra sai số cộng tính và tổng hợp các cột one-hot theo biến gốc. Thí nghiệm paper gồm Figure 3 trên cây tổng hợp và Figure 4 trên hai trò chơi nhỏ. Nhóm ghi riêng cách tạo dữ liệu, giá trị tham chiếu và phân chia ngân sách lấy mẫu vì các thiết lập này không hoàn toàn giống bài báo [1]. Tổng attribution đúng không tự chứng minh mô hình dự đoán đúng hoặc lời giải thích mang ý nghĩa nhân quả.
 
 ### 2.4. EBM và kiểm tra ổn định
 
-EBM được khảo sát với cấu trúc cộng tính $F(x)=b+\sum_j f_j(x_j)$ và phiên bản thêm hàm cặp $\sum_{j,k}f_{jk}(x_j,x_k)$. Hai cấu hình GAM/GA2M giúp khảo sát biểu diễn phi tuyến có thể đọc theo term [2]. Bootstrap train 30 lần đo thay đổi hệ số và thứ hạng SHAP khi refit với hyperparameter cố định; bootstrap test 1.000 lần đo chênh lệch metric có điều kiện trên các mô hình đã fit. Hai phép bootstrap trả lời hai câu hỏi khác nhau.
+Nhóm khảo sát EBM với cấu trúc cộng tính $F(x)=b+\sum_j f_j(x_j)$ và phiên bản thêm hàm cặp $\sum_{j,k}f_{jk}(x_j,x_k)$. Hai cấu hình GAM/GA2M giúp khảo sát biểu diễn phi tuyến có thể đọc theo term [2]. Bootstrap train 30 lần đo thay đổi hệ số và thứ hạng SHAP khi refit với hyperparameter cố định; bootstrap test 1.000 lần đo chênh lệch metric có điều kiện trên các mô hình đã fit. Hai phép bootstrap trả lời hai câu hỏi khác nhau.
 
 ## 3. Thực nghiệm
 
@@ -68,15 +68,15 @@ Artifact gốc ghi Ubuntu runner, 4 CPU, khoảng 15.6 GB RAM, Python 3.10, scik
 
 ### 3.3. Kết quả chính và sai số
 
-Bảng đầy đủ sáu metric, mean ± sample std ba seed, được sinh từ CSV ở [evidence.md](evidence.md); script tính lại metric từ các dự đoán đã lưu và dừng nếu phát hiện sai lệch. Không chép lại thủ công một bảng khác rồi để hai nguồn lệch nhau.
+Nhóm tổng hợp đầy đủ sáu chỉ số, trung bình ± độ lệch chuẩn mẫu qua ba seed, từ CSV vào [evidence.md](evidence.md); script tính lại metric từ các dự đoán đã lưu và dừng nếu phát hiện sai lệch. Nhóm dùng bảng này làm nguồn đối chiếu để tránh sai lệch khi đưa số liệu vào báo cáo.
 
 GBDT đạt ROC-AUC khoảng 0.9270, AP 0.8248, F1 0.7068; Elastic Net tương ứng khoảng 0.9033, 0.7581, 0.6559. Cả ba biến thể Logistic gần nhau. Trên mô hình seed 42, bootstrap test cho chênh ROC-AUC GBDT − Elastic Net khoảng +0.0236 với khoảng percentile 95% [0.0212, 0.0261], từ `analysis-7/paired_bootstrap.csv`. Khoảng này có điều kiện trên dữ liệu test và mô hình đã fit, không bao gồm toàn bộ bất định huấn luyện, tuning hoặc dịch chuyển phân phối.
 
-Std qua seed rất nhỏ vì một số cấu hình được chọn giống nhau và quá trình fit gần tất định. Đây không phải bằng chứng quần thể đã được ước lượng chính xác. Cũng không dùng std giữa fold CV trực tiếp làm khoảng tin cậy vì các fold dùng các tập train chồng lấn.
+Nhóm ghi nhận độ lệch chuẩn qua các seed rất nhỏ vì một số cấu hình được chọn giống nhau và quá trình huấn luyện gần như tất định. Kết quả này chưa cho biết độ bất định trên quần thể. Nhóm cũng không dùng độ lệch chuẩn giữa các fold CV làm khoảng tin cậy vì các tập huấn luyện chồng lấn.
 
 ### 3.4. Ảnh hưởng của dạng điều chuẩn (ablation)
 
-Thay penalty L1/L2/Elastic Net tại C=1, cùng pipeline/seed/solver; Elastic Net dùng l1_ratio=0.5. Hiệu năng gần nhau nhưng số hệ số hoạt động khác nhau; bảng cụ thể nằm trong evidence. Ngưỡng hoạt động là $|\beta|>10^{-6}$. Thiết kế này tách khỏi bảng sau tuning: nó đo thay penalty tại một C cố định, không bảo đảm độ mạnh phạt hiệu dụng bằng nhau. Độ thưa không đủ để kết luận người dùng hiểu mô hình tốt hơn.
+Trong ablation, nhóm thay dạng điều chuẩn L1/L2/Elastic Net tại C=1, giữ nguyên pipeline, seed và bộ tối ưu; Elastic Net dùng l1_ratio=0.5. Hiệu năng gần nhau nhưng số hệ số hoạt động khác nhau; bảng cụ thể nằm trong evidence. Ngưỡng hoạt động là $|\beta|>10^{-6}$. Thiết kế này tách khỏi bảng sau tuning: nó đo thay penalty tại một C cố định, không bảo đảm độ mạnh phạt hiệu dụng bằng nhau. Độ thưa không đủ để kết luận người dùng hiểu mô hình tốt hơn.
 
 ### 3.5. Giải thích và phân tích sai số
 
@@ -92,7 +92,7 @@ Trường hợp dòng 47 có nhãn âm: GBDT dự đoán xác suất khoảng 0.
 
 Figure 4: trò chơi sickness cho attribution (1, 1, 0); trò chơi max với scores (5, 4, 0) cho (3, 2, 0). Kernel SHAP khớp phép tính Shapley chính xác; LIME của nhóm khác các số đọc từ hình paper. Nhóm báo cáo khác biệt về thiết lập lấy mẫu/kernel thay vì khẳng định tái hiện toàn bộ số liệu.
 
-Figure 3: cây dense dùng 10 đặc trưng và cây sparse hướng tới 3/100 đặc trưng. Các lần lặp ở đây khảo sát nhiễu ước lượng explanation, không thay cho ba seed đánh giá mô hình chính. Lần 1 cấp toàn bộ ngân sách sampling cho một biến; lần 2 chia ngân sách cho M biến, đồng thời đổi điều kiện cây sparse và thêm biến thể Kernel SHAP. Do nhiều yếu tố thay đổi, kết luận về nguyên nhân chênh lệch phải dựa trên đối chứng cùng thiết lập, không chỉ so hai ảnh tổng quát.
+Figure 3: cây dense dùng 10 đặc trưng và cây sparse hướng tới 3/100 đặc trưng. Nhóm dùng các lần lặp này để khảo sát nhiễu khi ước lượng lời giải thích, không thay cho ba seed đánh giá mô hình chính. Lần 1 cấp toàn bộ ngân sách sampling cho một biến; lần 2 chia ngân sách cho M biến, đồng thời đổi điều kiện cây sparse và thêm biến thể Kernel SHAP. Do nhiều yếu tố thay đổi, kết luận về nguyên nhân chênh lệch phải dựa trên đối chứng cùng thiết lập, không chỉ so hai ảnh tổng quát.
 
 ![Thí nghiệm Figure 3 phiên bản 2](../results/reproduce_shap_v2-6/plots/figure3.png)
 
@@ -102,7 +102,7 @@ Dải Kernel SHAP hẹp hơn sampling khi so ngân sách cho tất cả đặc t
 
 EBM GAM đạt ROC-AUC khoảng 0.9267, GA2M khoảng 0.9272, gần GBDT 0.9270. Mỗi EBM chỉ chạy một cấu hình, khác ngân sách 12 cấu hình của mô hình chính; trình bày như phân tích bổ sung. Chưa tuning không biến điểm test thành “cận dưới”: tuning tiếp vẫn có thể làm test tốt hoặc xấu hơn.
 
-Kết quả gợi ý hàm phi tuyến một biến thu hẹp phần lớn khoảng cách Logistic–GBDT trên Adult. Chưa đủ chứng minh tương tác không quan trọng hoặc EBM tương đương GBDT: khoảng tin cậy chênh lệch chứa 0 chỉ cho thấy chưa phân biệt được với thiết lập đó. Cần biên tương đương định trước nếu muốn kiểm định tương đương. Chưa có đánh giá người dùng nên không kết luận đánh đổi hiệu năng–khả năng hiểu đã biến mất.
+Kết quả gợi ý hàm phi tuyến một biến thu hẹp phần lớn khoảng cách Logistic–GBDT trên Adult. Từ kết quả này, nhóm chưa thể kết luận tương tác không quan trọng hoặc EBM tương đương GBDT: khoảng tin cậy chênh lệch chứa 0 chỉ cho thấy chưa phân biệt được với thiết lập đó. Nhóm chưa đặt biên tương đương từ trước nên chưa thực hiện kiểm định tương đương. Chưa có đánh giá người dùng nên không kết luận đánh đổi hiệu năng–khả năng hiểu đã biến mất.
 
 Bootstrap train cho thấy thứ hạng SHAP tương đối ổn định trong protocol có điều kiện trên hyperparameter/background; không bao gồm tuning lại. Fairness theo sex/race dùng TPR, FPR, PPV và tỷ lệ chọn, kèm cỡ nhóm. Các nhóm ít ca dương cho ước lượng kém ổn định; chỉ ngưỡng 100 mẫu tổng chưa bảo đảm đủ mẫu số cho từng metric. Đây là phân tích mô tả, không phải chứng nhận mô hình công bằng.
 
@@ -122,7 +122,7 @@ Giới hạn gồm một dataset, bản ghi trùng được giữ, test cố đ�
 
 ## Phụ lục A. Khả năng tái lập và truy vết
 
-Quy trình tái lập được mô tả trong [README của dự án](../README.md). `run_suite` lưu nhật ký và trạng thái từng bước. Tệp `env.json` ghi thông tin môi trường và mã băm của mã nguồn. Nhóm dùng `reports.build_evidence` để tính lại các chỉ số từ kết quả đã lưu. Chức năng ghi cảnh báo hội tụ theo từng fold được bổ sung khi tái cấu trúc mã nguồn. [Nhật ký kiểm chứng](../docs/refactor_validation.md) ghi phạm vi các lần chạy lại.
+Nhóm ghi các bước cài đặt và chạy lại trong [README của dự án](../README.md). `run_suite` lưu nhật ký và trạng thái từng bước. Tệp `env.json` ghi thông tin môi trường và mã băm của mã nguồn. Nhóm dùng `reports.build_evidence` để tính lại các chỉ số từ kết quả đã lưu. Chức năng ghi cảnh báo hội tụ theo từng fold được bổ sung khi tái cấu trúc mã nguồn. [Nhật ký kiểm chứng](../docs/refactor_validation.md) ghi phạm vi các lần chạy lại.
 
 ### Kết quả chạy lại mô hình cơ sở ngày 26/11/2026
 

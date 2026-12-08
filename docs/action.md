@@ -1,6 +1,6 @@
 # Hướng dẫn chạy bằng GitHub Actions
 
-Tài liệu bám theo hai workflow hiện tại trong `.github/workflows/`.
+Nhóm dùng hai workflow trong `.github/workflows/` để chạy lại thí nghiệm trên GitHub Actions. Các bước dưới đây ghi cách chuẩn bị, chọn cấu hình và lấy kết quả về để đối chiếu.
 
 ## 1. Hai quy trình chạy trên GitHub Actions
 
@@ -13,7 +13,7 @@ Cả hai dùng `ubuntu-latest`, Python **3.10**, cài `requirements.txt`, cache 
 
 **Trạng thái hiện tại:** `configs/ci_runs.json` là `{"runs": []}`. Push đúng điều kiện có thể kích hoạt workflow `Run experiment`, nhưng job thực nghiệm sẽ bị skip vì danh sách rỗng. Thay đổi `configs/suites.json` không bật CI: file đó dành cho runner local.
 
-## 2. Chuẩn bị trên GitHub
+## 2. Các bước nhóm chuẩn bị trên GitHub
 
 1. Đưa code, config, requirements và workflow hiện tại lên repository GitHub.
 2. Kiểm tra repository cho phép chạy Actions trong **Settings → Actions → General** nếu Actions đang bị tắt.
@@ -178,4 +178,4 @@ gh run list --workflow run-experiment.yml --limit 5
 | Job quá thời gian | Giới hạn YAML là 300 hoặc 120 phút; chọn task nhỏ hơn hoặc chạy local |
 | Không có artifact / chỉ có một phần | Xem lỗi trước step upload và trạng thái job; không dùng artifact thiếu như kết quả hoàn chỉnh |
 
-Tài liệu mô tả workflow trong repository; chưa xác nhận các workflow đã được đưa lên default branch hoặc đã chạy thành công trên GitHub của bạn.
+Nhóm ghi hướng dẫn này theo workflow trong kho mã. Việc có hướng dẫn chưa xác nhận rằng phiên bản workflow tương ứng đã có trên default branch hoặc đã chạy thành công trên GitHub; nhóm kiểm tra lịch sử từng lần chạy để xác nhận.

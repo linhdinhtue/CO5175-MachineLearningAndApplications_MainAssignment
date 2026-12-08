@@ -1,6 +1,6 @@
 # Tổ chức thư mục theo chức năng
 
-Đợt thay đổi này chỉ tổ chức lại code, config, tests và tài liệu sau refactor. Các thuật toán, siêu tham số, seed, dữ liệu và artifact lịch sử được giữ nguyên. Không cập nhật artifact cũ để thay đường dẫn module/config trong metadata của chúng.
+Nhóm tổ chức lại mã nguồn, cấu hình, kiểm thử và tài liệu theo chức năng để dễ đọc và chạy lại thí nghiệm. Trong đợt này, nhóm giữ nguyên thuật toán, siêu tham số, seed, dữ liệu và kết quả gốc. Metadata của các lần chạy cũ cũng được giữ nguyên để còn truy vết đúng phiên bản đã chạy.
 
 ## Cấu trúc hiện tại
 
@@ -49,7 +49,7 @@ tests/
 
 Mỗi thư mục Python có `__init__.py`. Config là JSON dữ liệu; các subfolder config không cần là Python package. `docs/` và `reports/` giữ vị trí cũ và được cập nhật tham chiếu.
 
-## Quy tắc import và chạy
+## Cách nhóm tổ chức import và chạy thí nghiệm
 
 - Import logic từ `src.<nhóm>.<module>`, không import file thí nghiệm để dùng làm thư viện mô hình.
 - Thí nghiệm chạy bằng `python -m experiments.<nhóm>.<module>` từ gốc repository; không dùng `python path/to/file.py` hoặc sửa `sys.path` trong source.
@@ -57,7 +57,7 @@ Mỗi thư mục Python có `__init__.py`. Config là JSON dữ liệu; các sub
 - Chỉ tên config cuối đường dẫn quyết định tên output. `configs/modeling/baseline.json` vẫn tạo `baseline/`; log suite vẫn là `baseline.log`. Tên kết quả `tuning_logistic_l1`, `reproduce_shap_v2`, v.v. không đổi.
 - Không có shim cho entry point phẳng cũ. README và workflow dùng tên mới; muốn chạy source của một commit cũ thì checkout commit đó cùng config tương ứng.
 
-Kích hoạt môi trường Python theo [hướng dẫn cài đặt](../README.md#61-cách-chạy-lại) trước khi chạy các lệnh sau từ thư mục gốc.
+Nhóm kích hoạt môi trường Python theo [hướng dẫn cài đặt](../README.md#61-cách-chạy-lại) trước khi chạy các lệnh sau từ thư mục gốc.
 
 ```powershell
 python -m experiments.data.check --config configs/data/data_check.json
@@ -76,9 +76,9 @@ Các lệnh đơn lẻ dùng output mặc định; để giữ mỗi lần chạ
 
 `configs/ci_runs.json` giữ nguyên `runs: []`, không tự bật compute cloud. Khi bật thủ công, mỗi entry dùng `task: modeling.tuning`, `config: configs/modeling/tuning_logistic_l2.json`.
 
-Hai workflow dùng task mới và helper `python -m src.common.config <task>` để tìm config mặc định. Tuning yêu cầu config cụ thể. Workflow manual trước đây cố định checkout `Thuy-branch`; nay checkout ref được chọn khi dispatch, tránh chạy code của nhánh cũ với lệnh package mới. Tên artifact upload lấy basename config. Các workflow chỉ được sửa cục bộ, chưa dispatch lên GitHub.
+Hai workflow dùng task mới và helper `python -m src.common.config <task>` để tìm config mặc định. Tuning yêu cầu config cụ thể. Workflow manual trước đây cố định checkout `Thuy-branch`; nay checkout ref được chọn khi dispatch, tránh chạy code của nhánh cũ với lệnh package mới. Tên artifact upload lấy basename config. Trong đợt tổ chức lại thư mục này, nhóm mới sửa workflow cục bộ, chưa kích hoạt chạy trên GitHub.
 
-## Kiểm chứng
+## Kết quả nhóm kiểm tra sau khi tổ chức lại thư mục
 
 - 8 tests pass, gồm bốn test cũ được chia theo package và bốn test về cấu trúc: imports/config trong suite, default workflow, tên output và ROOT/source hash đệ quy.
 - So AST của 16 module trước/sau khi bỏ import: giống nhau. Các hàm `parse_config`, `output_dir`, `save_json` cũng giữ nguyên AST. Ngoại lệ hạ tầng có chủ đích: xác định ROOT, duyệt hash đệ quy, đường dẫn log và định tuyến CLI/CI.

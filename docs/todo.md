@@ -13,9 +13,9 @@
 | Thực nghiệm | Có kết quả tinh chỉnh, ablation, giải thích SHAP, tái hiện Hình 3–4 và ba phân tích mở rộng. | [Phân tích và thảo luận](analysis_and_discussion.md) |
 | Báo cáo và trình bày | Đã có báo cáo Markdown, nguồn LaTeX và bản PDF. PDF đã được đồng bộ và kiểm tra sau khi cập nhật EDA, SHAP, thảo luận và phân công. Chưa xác nhận tỷ lệ đóng góp, slide/video và việc nộp bài. | [Báo cáo](../reports/final_report.md), [PDF hiện có](../output/pdf/final_report.pdf) |
 
-## Phần việc của Thủy trong giai đoạn thực nghiệm ban đầu
+## Kết quả nhóm tiếp nhận từ giai đoạn thực nghiệm ban đầu
 
-Trong giai đoạn ghi nhận ngày 19/11/2026, Thủy xây dựng mã thực nghiệm và tổng hợp kết quả trên nhánh `Thuy-branch`.
+Nhóm tiếp nhận mã thực nghiệm và kết quả Thủy đã tổng hợp trên nhánh `Thuy-branch` trong giai đoạn ghi nhận ngày 19/11/2026. Các lựa chọn dưới đây giúp nhóm hiểu thiết lập ban đầu trước khi chạy lại và viết báo cáo.
 
 | Hạng mục | Hướng đi đã chọn | Ưu điểm | Nhược điểm / rủi ro |
 | --- | --- | --- | --- |
@@ -36,9 +36,9 @@ Trong giai đoạn ghi nhận ngày 19/11/2026, Thủy xây dựng mã thực ng
 
 | Tiêu chí | Trọng số | Tình trạng lúc lập kế hoạch | Phương án dự kiến lúc lập kế hoạch |
 | --- | --- | --- | --- |
-| Thực nghiệm & phân tích | 30% | Baseline, 3 seed, tuning cùng ngân sách, ablation, SHAP, tái hiện Figure 3–4 có giải thích chênh lệch | Thêm **khoảng tin cậy bootstrap** và **dependence plot** — vì std qua seed ≈ 0 là điểm yếu dễ bị hỏi, và giả thuyết phi tuyến cần bằng chứng trực tiếp |
-| Bonus cải tiến/ứng dụng | +1 | Chưa có | Chọn **cả 3 hướng rẻ**: EBM (trọng tâm), ổn định giải thích, fairness. Lý do: cả 3 đều được đề gợi ý trực tiếp cho Topic 1, chạy được trên CPU miễn phí, và EBM tạo được câu chuyện "cải tiến" rõ ràng: một mô hình vừa đọc được vừa (kỳ vọng) gần hiệu năng GBDT. Không chọn MLP vì không thêm gì cho câu chuyện diễn giải và tốn tuning |
-| Mã nguồn & tái lập | 10% | Config từng thí nghiệm, CI, `env.json`, README hướng dẫn chạy (mục 6.1), `interpret-core` đã ghim | Còn: một người khác chạy lại theo README để xác nhận |
+| Thực nghiệm & phân tích | 30% | Baseline, 3 seed, tuning cùng ngân sách, ablation, SHAP, tái hiện Figure 3–4 có giải thích chênh lệch | Thêm **khoảng tin cậy bootstrap** và **dependence plot** — vì std qua seed ≈ 0 là điểm yếu cần giải thích rõ, và giả thuyết phi tuyến cần bằng chứng trực tiếp |
+| Bonus cải tiến/ứng dụng | +1 | Chưa có | Nhóm dự kiến chọn **cả 3 hướng có chi phí tính toán thấp**: EBM (trọng tâm), ổn định giải thích, fairness. Lý do: cả 3 đều được đề gợi ý trực tiếp cho Topic 1, chạy được trên CPU miễn phí, và EBM giúp nhóm kiểm tra hướng mở rộng: một mô hình vừa đọc được vừa (kỳ vọng) gần hiệu năng GBDT. Không chọn MLP vì chưa phục vụ trực tiếp phần diễn giải mà nhóm ưu tiên và tốn tuning |
+| Mã nguồn & tái lập | 10% | Config từng thí nghiệm, CI, `env.json`, README hướng dẫn chạy (mục 6.1), `interpret-core` đã ghim | Còn: nhóm kiểm chứng bằng một lần chạy lại độc lập theo README |
 | Phương pháp & toán | 20% | Công thức cơ bản trong proposal | Viết trong báo cáo: loss Logistic + penalty, gradient boosting, Shapley (Eq. 8), Kernel SHAP (Theorem 2), Linear SHAP, EBM (cyclic boosting, GA2M) |
 | Tổng quan | 15% | Chưa có | Viết trong báo cáo: so sánh mô hình nội tại (Lasso/EN/GAM/EBM) với hậu nghiệm (LIME/SHAP) có phản biện — dùng chính kết quả Figure 4 (LIME sai dấu) làm minh họa |
 | Trình bày | 25% | Chưa có | Chọn A hoặc B sớm; mỗi người phải giải thích được code và công thức |

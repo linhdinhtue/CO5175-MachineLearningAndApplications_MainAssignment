@@ -1,6 +1,6 @@
 # Hồi quy có khả năng diễn giải và giải thích dự đoán trên bộ dữ liệu Adult
 
-Kho mã nguồn của **Nhóm 8** gồm mã thực nghiệm, kết quả và tài liệu tái lập. Phần đề cương bên dưới ghi lại kế hoạch ban đầu.
+Nhóm 8 dùng kho mã này để chạy lại thí nghiệm, đối chiếu với kết quả đã lưu và tổng hợp báo cáo. Nhóm tiếp nối mã thực nghiệm ban đầu của Thủy, giữ lại kết quả gốc để so sánh và ghi riêng từng lần chạy lại. Phần đề cương bên dưới là kế hoạch ban đầu của nhóm.
 
 | Bắt đầu ở đâu? | Tài liệu / lệnh |
 | --- | --- |
@@ -15,14 +15,14 @@ Kho mã nguồn của **Nhóm 8** gồm mã thực nghiệm, kết quả và tà
 | Lập kế hoạch chạy lại | `python -m experiments.run_suite --suite baseline --run-id my-baseline-01` |
 | Chạy kế hoạch | Thêm `--execute`; kết quả vào `results/reproductions/<run-id>/` |
 
-Giữ nguyên artifact của nhóm trong `results/*-<run-number>/`. Chạy lại với ID mới, so config/checksum/metric trước khi đưa số liệu mới vào báo cáo. Các config `explain`, `stability`, `analysis` dùng hyperparameter cố định từ lần chạy cũ; xem hướng dẫn khi tuning lại chọn cấu hình khác. `configs/suites.json` chứa ba bộ `baseline`, `core`, `full`; `configs/ci_runs.json` đang rỗng nên CI push hiện không chạy thí nghiệm nào.
+Khi chạy lại, nhóm giữ nguyên các kết quả gốc trong `results/*-<run-number>/`. Mỗi lần chạy dùng ID mới; nhóm đối chiếu cấu hình, checksum và chỉ số trước khi đưa số liệu mới vào báo cáo. Các config `explain`, `stability`, `analysis` dùng hyperparameter cố định từ lần chạy cũ; xem hướng dẫn khi tuning lại chọn cấu hình khác. `configs/suites.json` chứa ba bộ `baseline`, `core`, `full`; `configs/ci_runs.json` đang rỗng nên CI push hiện không chạy thí nghiệm nào.
 
 **Cập nhật báo cáo 07/12/2026:** nguồn LaTeX xưng “nhóm”, trình bày quá trình thực nghiệm lại và đối chiếu kết quả theo Topic 1. Phần Adult là thực nghiệm ứng dụng; phần tái hiện bài báo SHAP có phạm vi và điều chỉnh riêng. ZIP đã đồng bộ với nguồn. Lần này chỉ cập nhật nguồn, không biên dịch PDF; các PDF có sẵn chưa phản ánh toàn bộ thay đổi mới. Phần việc chưa xác nhận và tỷ lệ đóng góp vẫn được ghi rõ trong phụ lục.
 
 ## Đề cương và quy trình thực nghiệm
 
 **Học phần:** Machine Learning and Applications · **Chủ đề:** Topic 1
-**Trạng thái:** Nội dung proposal/protocol được lưu để đối chiếu với code. Đã có artifact thực nghiệm; việc proposal đã được nộp/duyệt cần nhóm xác nhận riêng, không suy ra từ trạng thái code.
+**Trạng thái:** Nhóm giữ đề cương và quy trình dự kiến để đối chiếu với mã đang chạy. Kho mã đã có kết quả thực nghiệm, nhưng nhóm chưa xác nhận hồ sơ nộp/duyệt proposal.
 **Thành viên / MSSV / trưởng nhóm:**
 
 | Mã số ID | Họ |Tên | Email | Thành viên |

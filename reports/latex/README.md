@@ -1,10 +1,10 @@
 # Báo cáo LaTeX BKHCM — CO5175 — Nhóm 8
 
-Main.pdf là phần báo cáo của nhóm được tổng hợp biên soạn từ file main.tex.
+Nhóm tổng hợp báo cáo trong `main.tex` và dùng `main.pdf` làm bản PDF được biên dịch từ nguồn LaTeX này.
 
 ## Cấu trúc nội dung chính, tài liệu tham khảo và phụ lục
 
-Phần nội dung chính kết thúc ở “Kết luận và giới hạn”. Nội dung đính kèm khác bao gồm “Tài liệu tham khảo” và “Phụ lục” 
+Nhóm kết thúc phần nội dung chính ở “Kết luận và giới hạn”, sau đó trình bày tài liệu tham khảo và các phụ lục dưới đây. 
 
 - Phụ lục A: Khả năng tái lập và nguồn mã.
 - Phụ lục B: Phân công và khai báo sử dụng AI.

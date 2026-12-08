@@ -1,6 +1,6 @@
-# Kết quả Thực nghiệm (Research Results)
+# Tổng hợp kết quả thực nghiệm
 
-Tài liệu này tổng hợp các bảng kết quả thực nghiệm chính từ các artifact trong thư mục `results/` và bảng đối chiếu trong [reports/evidence.md](reports/evidence.md). Các chỉ số trên tập test (`adult.test`, $N = 16{,}281$) được báo cáo dưới dạng **mean ± std** (`ddof=1`) qua 3 seed (`42`, `2026`, `5175`), với ngưỡng phân loại cố định `0.5`.
+Nhóm tổng hợp các kết quả thực nghiệm đã lưu để làm mốc đối chiếu khi chạy lại và viết báo cáo. Các bảng dưới đây lấy từ các artifact trong thư mục `results/` và bảng đối chiếu trong [reports/evidence.md](reports/evidence.md). Nhóm trình bày các chỉ số trên tập test (`adult.test`, $N = 16{,}281$) dưới dạng **mean ± std** (`ddof=1`) qua 3 seed (`42`, `2026`, `5175`), với ngưỡng phân loại cố định `0.5`.
 
 ---
 
@@ -25,7 +25,7 @@ Tài liệu này tổng hợp các bảng kết quả thực nghiệm chính t�
 | `EBM GA2M - Logistic L2` | +0.0235 `[0.0211, 0.0258]` | +0.0681 `[0.0611, 0.0752]` | −0.0442 `[−0.0483, −0.0401]` |
 | `GBDT - EBM GA2M` | −0.0001 `[−0.0014, 0.0013]` | −0.0015 `[−0.0042, 0.0012]` | +0.0020 `[−0.0004, 0.0043]` |
 
-> **Nhận xét:** GBDT và EBM vượt trội rõ rệt so với Logistic Regression (+0.0234 đến +0.0235 ROC-AUC, +0.0667 đến +0.0681 AP, giảm ~0.042–0.044 Log-Loss), với khoảng tin cậy 95% không chứa 0. Khác biệt giữa GBDT và EBM GA2M quá nhỏ nên không có ý nghĩa thống kê.
+> **Nhận xét của nhóm:** GBDT và EBM vượt trội rõ rệt so với Logistic Regression (+0.0234 đến +0.0235 ROC-AUC, +0.0667 đến +0.0681 AP, giảm ~0.042–0.044 Log-Loss), với khoảng tin cậy 95% không chứa 0. Khác biệt giữa GBDT và EBM GA2M quá nhỏ nên không có ý nghĩa thống kê.
 
 ---
 
@@ -45,7 +45,7 @@ Tài liệu này tổng hợp các bảng kết quả thực nghiệm chính t�
 
 ## 3. Ablation Study về Regularization tại `C = 1.0` (RQ2)
 
-Giữ cố định pipeline, CV split, solver `saga` và `C = 1.0` (`l1_ratio = 0.5` cho Elastic Net):
+Trong thí nghiệm ablation, nhóm giữ cố định pipeline, CV split, solver `saga` và `C = 1.0` (`l1_ratio = 0.5` cho Elastic Net):
 
 | Penalty | Test ROC-AUC | Số hệ số active (`\|coef\| > 1e-6`) | Độ thưa (Sparsity) | Refit Time (s) |
 | --- | --- | --- | --- | --- |
@@ -53,13 +53,13 @@ Giữ cố định pipeline, CV split, solver `saga` và `C = 1.0` (`l1_ratio = 
 | **Elastic Net** (`l1_ratio=0.5`) | 0.9033 ± 0.0000 | 66.0 ± 0.0 / 81 | 18.5% (15 hệ số bị triệt tiêu) | 7.5851 ± 0.0091 |
 | **L1** | 0.9033 ± 0.0000 | 63.0 ± 0.0 / 81 | 22.2% (18 hệ số bị triệt tiêu) | 11.2287 ± 0.0328 |
 
-> **Nhận xét:** L1 và Elastic Net giúp loại bỏ 15–18 đặc trưng one-hot ít đóng góp mà gần như không làm giảm hiệu năng dự đoán, đổi lại thời gian hội tụ của solver `saga` tăng lên so với L2.
+> **Nhận xét của nhóm:** L1 và Elastic Net giúp loại bỏ 15–18 đặc trưng one-hot ít đóng góp mà gần như không làm giảm hiệu năng dự đoán, đổi lại thời gian hội tụ của solver `saga` tăng lên so với L2.
 
 ---
 
 ## 4. Giải thích mô hình bằng SHAP (RQ3)
 
-Thiết lập tại `results/explain-4/` (seed 42; 100 mẫu background từ train; 500 mẫu test cố định; đơn vị raw log-odds):
+Nhóm đọc kết quả giải thích từ `results/explain-4/` (seed 42; 100 mẫu background từ train; 500 mẫu test cố định; đơn vị raw log-odds):
 
 ### 4.1. Kiểm tra tính cộng (Local Accuracy / Additivity) và Thời gian SHAP
 
@@ -98,7 +98,7 @@ Thiết lập tại `results/explain-4/` (seed 42; 100 mẫu background từ tra
 
 ## 6. Phân tích hiệu năng theo nhóm nhân khẩu học (`results/analysis-7/`)
 
-Đánh giá trên tập test (seed 42) theo thuộc tính nhạy cảm `sex`:
+Nhóm đối chiếu kết quả trên tập test (seed 42) theo thuộc tính nhạy cảm `sex`:
 
 | Mô hình | Nhóm | Số mẫu ($n$) | Tỉ lệ nhãn dương thực tế | Selection Rate | TPR (Recall) | FPR | PPV (Precision) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Thiết lập tại `results/explain-4/` (seed 42; 100 mẫu background từ tra
 
 ## 7. Tái hiện bài báo Lundberg & Lee (2017) — Figure 4 (`results/reproduce_shap_v2-6/`)
 
-Kiểm tra tính khớp giữa **Exact Shapley**, **Kernel SHAP** và **LIME** trên hai trò chơi mô phỏng (*Sickness* và *Max Profit*):
+Nhóm đối chiếu **Exact Shapley**, **Kernel SHAP** và **LIME** trên hai trò chơi mô phỏng (*Sickness* và *Max Profit*):
 
 | Game | Feature | Exact Shapley | Kernel SHAP | LIME (tái hiện) | Paper Human / SHAP | Paper LIME |
 | --- | --- | --- | --- | --- | --- | --- |
