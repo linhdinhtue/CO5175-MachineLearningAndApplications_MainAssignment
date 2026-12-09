@@ -1,0 +1,9 @@
+{
+  "n_total_clean": 8827,
+  "n_train": 7061,
+  "n_test": 1766,
+  "n_explain": 200,
+  "best_r2": 0.5055507163770128,
+  "shap_base_value": 9.78303720034322,
+  "shap_max_additivity_error": 0.315448433258549
+}
