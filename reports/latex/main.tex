@@ -1,7 +1,41 @@
-% Compile with XeLaTeX twice or Tectonic; content adapted from final_report.md.
+% % Compile with XeLaTeX twice or Tectonic; content adapted from final_report.md.
+% \documentclass[11pt,a4paper]{article}
+% \usepackage{hcmut-ml}
+% \begin{document}
+
+% !TeX program = xelatex
 \documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+
+% % Chọn một họ font cho toàn bộ phần văn bản.
+% \IfFontExistsTF{Source Sans 3}
+%   {\newcommand{\ReportFont}{Source Sans 3}}
+%   {\IfFontExistsTF{Noto Sans}
+%      {\newcommand{\ReportFont}{Noto Sans}}
+%      {\newcommand{\ReportFont}{Latin Modern Sans}}}
+
+% Ưu tiên TeX Gyre Termes, sau đó thử các font có chân dự phòng.
+\IfFontExistsTF{TeX Gyre Termes}
+  {\newcommand{\ReportFont}{TeX Gyre Termes}}
+  {\IfFontExistsTF{Times New Roman}
+     {\newcommand{\ReportFont}{Times New Roman}}
+     {\newcommand{\ReportFont}{Latin Modern Roman}}}
+
+% Dùng font đã chọn ngay khi hcmut-ml gọi \setsansfont.
+\NewCommandCopy{\OriginalSetSansFont}{\setsansfont}
+\RenewDocumentCommand{\setsansfont}{O{} m O{}}{%
+  \OriginalSetSansFont{\ReportFont}%
+}
+
 \usepackage{hcmut-ml}
+
+% Khôi phục lệnh và đồng bộ hai họ font mặc định sau khi nạp template.
+\RenewCommandCopy{\setsansfont}{\OriginalSetSansFont}
+\setmainfont{\ReportFont}
+\setsansfont{\ReportFont}
+
 \begin{document}
+
 \hypersetup{pageanchor=false}
 \begin{titlepage}\centering
 {\sffamily\color{bkdark}\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\[0.3em]
@@ -355,31 +389,11 @@ Nhóm dùng triển khai thư viện từ \href{https://github.com/scikit-learn/
 \subsection{Phân công và đóng góp}
 \begin{table}[H]\centering\small\caption{Phần việc của các thành viên.}
 \begin{tabularx}{\linewidth}{@{}lYl@{}}\toprule Thành viên & Phần việc ghi nhận & Tỷ lệ\\\midrule
-Đinh Trương Tuệ Linh & Trưởng nhóm. Trực tiếp rà soát và chỉnh sửa báo cáo. Theo phân công, phụ trách tái hiện thí nghiệm và tích hợp kết quả. & Chưa xác nhận\\
-Đinh Thị Thu Thủy & Xây dựng mã cho các thí nghiệm ban đầu, chạy thí nghiệm và tổng hợp kết quả. & Chưa xác nhận\\
-Hứa Phước Trường & Phân tích dữ liệu. Xử lý và làm thí nghiệm rút gọn trên tập dữ liệu của nhóm tự thu thập. & Chưa xác nhận\\\bottomrule\end{tabularx}\end{table}
+Đinh Trương Tuệ Linh & Trưởng nhóm. Tái hiện thí nghiệm và tích hợp kết quả. Phân tích và tổng hợp dữ liệu, rà soát và chỉnh sửa báo cáo. Chuẩn bị nội dung thuyết trình. & 35\% \\
+Đinh Thị Thu Thủy & Xây dựng mã cho các thí nghiệm ban đầu, chạy thí nghiệm và tổng hợp kết quả. Tổng hợp nội dung video thuyết trình. & 35\% \\
+Hứa Phước Trường & Tổng hợp báo cáo. Xử lý và làm thí nghiệm rút gọn trên tập dữ liệu của nhóm tự thu thập. & 30\% \\\bottomrule\end{tabularx}\end{table}
 
 \subsection{Khai báo sử dụng công cụ AI}
 Khi xây dựng mã thực nghiệm, nhóm sử dụng Claude Code để hỗ trợ viết mã và GitHub Copilot khi cấu hình GitHub Actions, tổng hợp số liệu. Nhóm sử dụng OpenAI Codex trong quá trình lập đề cương, xây dựng khung phân tích, chỉnh sửa mã, chuẩn bị công cụ chạy lại và biên tập bản thảo. Nhóm kiểm tra các chỉ số bằng cách tính lại từ những tệp dự đoán đã lưu, đối chiếu kết quả giữa các mô hình và xác định phạm vi kết luận trong báo cáo.
 
-\subsection{Thông tin chờ nhóm xác nhận}
-\begin{itemize}
-\item \confirm{tỷ lệ đóng góp và phần việc thực tế}.
-\item \confirm{ngày nộp proposal trước thực nghiệm; hồ sơ baseline tuần 3}.
-\item \confirm{phương án slide/Q\&A hoặc video; ngày nộp chính thức}.
-\end{itemize}
-\clearpage
-\section{Đối chiếu với yêu cầu của đề bài}
-\begin{table}[H]\centering\footnotesize
-\caption{Phạm vi đáp ứng yêu cầu và các nội dung còn cần xác nhận.}
-\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}Y@{}}\toprule
-Yêu cầu & Nội dung và phạm vi kiểm chứng\\\midrule
-Topic 1: hồi quy điều chuẩn, CV, mô hình hộp đen, hệ số và SHAP & Có L1/L2/Elastic Net, GBDT, hệ số và SHAP. EBM, bootstrap và phân tích nhóm là phần mở rộng.\\
-4.1: proposal, baseline & Đề cương trong README; có kết quả mô hình cơ sở. Ngày nộp proposal và báo cáo tuần 3 chưa xác nhận.\\
-4.1: toán học, tái hiện, ablation & Có hàm mục tiêu, cách tối ưu, tái hiện có điều chỉnh Hình 3--4 và ablation dạng điều chuẩn. Chưa tái hiện toàn bộ bài báo.\\
-4.2: chia dữ liệu, ba seed, mean/std, ngân sách & Có chia train/test chính thức, validation qua CV; kết quả chính qua ba seed và 12 cấu hình mỗi biến thể. Phân tích một seed và mở rộng được ghi riêng.\\
-4.2: phần cứng, thời gian, số tham số & Có RAM, số CPU logic, thời gian và số hệ số/nút/giá trị hàm. Thiếu tên mẫu CPU; các đại lượng cấu trúc không cùng định nghĩa số tham số.\\
-4.3: mã nguồn, hướng dẫn và nguồn tham khảo & Có Git, README, requirements, config và nguồn thư viện. Chưa xác nhận chạy lại độc lập toàn bộ thí nghiệm.\\
-4.4: AI và trách nhiệm giải thích & Đã khai báo công cụ và phần hỗ trợ. Mỗi thành viên cần tự kiểm tra khả năng giải thích mã nguồn và công thức trước khi trình bày.\\\bottomrule
-\end{tabularx}\end{table}
 \end{document}
