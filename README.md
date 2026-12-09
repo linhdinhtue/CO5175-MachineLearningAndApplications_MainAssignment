@@ -1,23 +1,33 @@
 # Hồi quy có khả năng diễn giải và giải thích dự đoán trên bộ dữ liệu Adult
 
+**Học phần:** Machine Learning and Applications 
+
+**Chủ đề:** Topic 1 - Interpretable Regression and Explainability
+
+**Thành viên / MSSV / trưởng nhóm:**
+
+| Mã số ID | Họ |Tên | Email | Thành viên |
+| --- | --- | --- | --- | --- |
+| 2570441 | Đinh Trương Tuệ  | Linh | linh.dinhtruongtue@hcmut.edu.vn | Trưởng Nhóm |
+| 2570508 | Đinh Thị Thu | Thủy | thuy.dinhthithu273@hcmut.edu.vn |  Thành viên |
+| 2580869 | Hứa Phước | Trường | truong.huaphuoc@hcmut.edu.vn | Thành viên |
+
 Nhóm 8 dùng kho mã này để chạy lại thí nghiệm, đối chiếu với kết quả đã lưu và tổng hợp báo cáo. Nhóm tiếp nối mã thực nghiệm ban đầu của Thủy, giữ lại kết quả gốc để so sánh và ghi riêng từng lần chạy lại. Phần đề cương bên dưới là kế hoạch ban đầu của nhóm.
 
 | Bắt đầu ở đâu? | Tài liệu / lệnh |
 | --- | --- |
-| Cấu trúc subfolder và thay đổi đường dẫn | [Reorganisation](docs/reorganisation.md) |
-| Phân tích chi tiết của nhóm | [Analysis and discussion](docs/analysis_and_discussion.md) |
-| Bản thảo report theo cấu trúc đề | [Report](reports/report.md) |
-| Báo cáo đối chiếu kết quả | [Final report](reports/final_report.md) |
+| Cấu trúc subfolder và thay đổi đường dẫn | [Cấu trúc](docs/reorganisation.md) |
+| Phân tích chi tiết của nhóm | [Phân tích và Thảo luận sơ khởi](docs/analysis_and_discussion.md) |
+| Báo cáo tổng hợp kết quả | [Báo cáo](reports/latex/main.pdf) |
+| Bản thảo report theo cấu trúc đề | [Bản thảo](reports/report.md) |
+| Nguồn đối chiếu kết quả | [Maakdown note](reports/final_report.md) |
 | Nguồn LaTeX Nhóm 8 và hướng dẫn | [main.tex](reports/latex/main.tex), [README LaTeX](reports/latex/README.md) |
-| Gói nguồn LaTeX mới nhất | [ZIP LaTeX](output/pdf/final_report_latex.zip) |
-| Bảng số liệu có kiểm tra dự đoán | [Evidence](reports/evidence.md), sinh bằng `python -m reports.build_evidence` |
+| Bảng số liệu có kiểm tra dự đoán | [Bằng chứng Thực nghiệm](reports/evidence.md), sinh bằng `python -m reports.build_evidence` |
 | Kiểm tra code nhanh | `python -m unittest discover -s tests -v` |
 | Lập kế hoạch chạy lại | `python -m experiments.run_suite --suite baseline --run-id my-baseline-01` |
 | Chạy kế hoạch | Thêm `--execute`; kết quả vào `results/reproductions/<run-id>/` |
 
 Khi chạy lại, nhóm giữ nguyên các kết quả gốc trong `results/*-<run-number>/`. Mỗi lần chạy dùng ID mới; nhóm đối chiếu cấu hình, checksum và chỉ số trước khi đưa số liệu mới vào báo cáo. Các config `explain`, `stability`, `analysis` dùng hyperparameter cố định từ lần chạy cũ; xem hướng dẫn khi tuning lại chọn cấu hình khác. `configs/suites.json` chứa ba bộ `baseline`, `core`, `full`; `configs/ci_runs.json` đang rỗng nên CI push hiện không chạy thí nghiệm nào.
-
-**Cập nhật báo cáo 07/12/2026:** nguồn LaTeX xưng “nhóm”, trình bày quá trình thực nghiệm lại và đối chiếu kết quả theo Topic 1. Phần Adult là thực nghiệm ứng dụng; phần tái hiện bài báo SHAP có phạm vi và điều chỉnh riêng. ZIP đã đồng bộ với nguồn. Lần này chỉ cập nhật nguồn, không biên dịch PDF; các PDF có sẵn chưa phản ánh toàn bộ thay đổi mới. Phần việc chưa xác nhận và tỷ lệ đóng góp vẫn được ghi rõ trong phụ lục.
 
 ## Nghiên cứu mở rộng trên dữ liệu RealEstate (GBDT + Mean |SHAP|)
 
@@ -43,18 +53,6 @@ Trên mô hình tốt nhất (`n_estimators=200, max_depth=4`), giá trị **Mea
 | 5 | `stories` | 0.0282 | 10 | `city` | 0.0002 |
 
 Nguồn chi tiết: [realestate_gbdt.py](experiments/modeling/realestate_gbdt.py), [ablation_results.csv](results/realestate_gbdt/ablation_results.csv), [mean_shap.csv](results/realestate_gbdt/mean_shap.csv).
-
-## Đề cương và quy trình thực nghiệm
-
-**Học phần:** Machine Learning and Applications · **Chủ đề:** Topic 1
-**Trạng thái:** Nhóm giữ đề cương và quy trình dự kiến để đối chiếu với mã đang chạy. Kho mã đã có kết quả thực nghiệm, nhưng nhóm chưa xác nhận hồ sơ nộp/duyệt proposal.
-**Thành viên / MSSV / trưởng nhóm:**
-
-| Mã số ID | Họ |Tên | Email | Thành viên |
-| --- | --- | --- | --- | --- |
-| 2570441 | Đinh Trương Tuệ  | Linh | linh.dinhtruongtue@hcmut.edu.vn | Trưởng Nhóm |
-| 2570508 | Đinh Thị Thu | Thủy | thuy.dinhthithu273@hcmut.edu.vn |  Thành viên |
-| 2580869 | Hứa Phước | Trường | truong.huaphuoc@hcmut.edu.vn | Thành viên |
 
 ## 1. Bài toán và mục tiêu
 
@@ -137,7 +135,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Nếu đã có môi trường Conda của dự án, chạy `conda activate ml_assignment`. Môi trường `.venv` chứa đường dẫn tuyệt đối đến Python trên máy tạo nó. Khi chuyển máy, tạo môi trường trong thư mục mới (ví dụ .venv-local nếu .venv đã tồn tại) và cài gói từ `requirements.txt`. Có thể kiểm tra Python đang dùng bằng `python -c "import sys; print(sys.executable)"`.
+Môi trường `.venv` chứa đường dẫn tuyệt đối đến Python trên máy tạo nó. Khi chuyển máy, tạo môi trường trong thư mục mới (ví dụ .venv-local nếu .venv đã tồn tại) và cài gói từ `requirements.txt`. Có thể kiểm tra Python đang dùng bằng `python -c "import sys; print(sys.executable)"`.
 
 **Chạy một thí nghiệm:** `python -m experiments.<nhóm>.<task> --config configs/<nhóm>/<tên>.json`. Kết quả vẫn ghi vào `results/<tên config>/`, không thêm cấp thư mục nhóm (kèm `config.json` và `env.json` gồm phiên bản thư viện, CPU, RAM). Ví dụ `configs/modeling/baseline.json` vẫn tạo thư mục `baseline/`. Các lệnh dưới đây thay cho entry point phẳng trước khi reorganise.
 
